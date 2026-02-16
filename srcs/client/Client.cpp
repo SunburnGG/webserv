@@ -1,34 +1,31 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   Client.hpp                                         :+:      :+:    :+:   */
+/*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/02/16 14:00:05 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/16 14:40:19 by dkittaya         ###   ########.fr       */
+/*   Created: 2026/02/16 16:09:01 by dkittaya          #+#    #+#             */
+/*   Updated: 2026/02/16 16:41:20 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <string>
+#include "Client.hpp"
 
-class	Request;
+Client::Client(int fd, Request request) : clientFd_(fd), request_(NULL) {
+}
 
-class	Client {
+Client::~Client() {
+}
 
-	public:
-		Client();
-		Client(int const &fd, Request const &request);
-		Client(Client const &other);
-		Client	&operator=(Client const &other);
-		~Client();
+Request	Client::getRequest() const {
+	return (this->request_);
+}
 
-		Request		getRequest() const;
-		void		setRequest(std::string const &request);
-		int			getClientFd() const;
+void	Client::setRequest(std::string &request) {
+	this->request_ = request;
+}
 
-	private:
-		int	const	clientFd_;
-		Request		&request_;
-
-};
+int	Client::getClientFd() const {
+	return (this->clientFd_);
+}
