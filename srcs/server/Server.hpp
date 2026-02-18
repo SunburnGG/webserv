@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 14:20:11 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 15:15:42 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,10 +151,10 @@ class Server
 		Server(Server const &other);
 		Server	&operator=(Server const &other);
 
-		std::vector<Client *>						clients_;
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
+		std::vector<Client *>						clients_;
 };
 
 #endif

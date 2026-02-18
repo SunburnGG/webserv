@@ -6,16 +6,16 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 14:22:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 15:15:53 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(Config &config) : config_(config.getServerConfig()), clients_(), portIsConfig_(), socketIsPort_() {
+Server::Server(Config &config) : config_(config.getServerConfig()), portIsConfig_(), socketIsPort_(), clients_() {
 	
 	// Fills portIsConfig map
-	for (int i = 0; i < this->config_.size(); ++i) {
+	for (size_t i = 0; i < this->config_.size(); ++i) {
 		
 		std::vector<int>	listenedPorts = this->config_[i].getListen();
 		for (std::vector<int>::iterator it = listenedPorts.begin(); it != listenedPorts.end(); ++it) {
