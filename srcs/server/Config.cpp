@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 00:13:49 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 00:36:53 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 00:57:46 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Config1::Config1() {
+Config::Config() {
 	
 	std::vector<int>	listen1;
 	std::vector<int>	listen2;
@@ -26,5 +26,5 @@ Config1::Config1() {
 	this->serverConfig_.push_back(config2);
 }
 
-Config1::~Config1() {
+Config::~Config() {
 }

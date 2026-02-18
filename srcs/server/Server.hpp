@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 00:48:46 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 01:06:32 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,13 +14,14 @@
 # define SERVER_HPP
 
 # include "../client/Client.hpp"
-# include "../headers/Config.hpp"
 # include <iostream>
 # include <exception>
+# include <map>
 # include <vector>
 # include <arpa/inet.h>
 # include <netinet/in.h>
 # include <sys/socket.h>
+# include <fcntl.h>
 # include <string.h>
 # include <unistd.h>
 
@@ -47,11 +48,11 @@ class ServerConfig {
 };
 
 // Config va faire le parsing pour creer un objet ServerConfig par "server bloc"
-class Config1 {
+class Config {
 	
 	public:
-		Config1();
-		~Config1();
+		Config();
+		~Config();
 
 		std::vector<ServerConfig>	getServerConfig() const { return(this->serverConfig_); };
 	
@@ -63,15 +64,15 @@ class Config1 {
 };
 
 // Server va creer les sockets, bind, listen, accept...
-class Server1
+class Server
 {
 	public:
-		Server1();
-		Server1(Config1 &config);
-		~Server1();
+		Server();
+		Server(Config &config);
+		~Server();
 
 		void	run();
-		std::map<int, std::vector<ServerConfig *>> const	&getPortIsConfig() const { return(this->portIsConfig_); };
+		std::map<int, std::vector<ServerConfig *> > const	&getPortIsConfig() const { return(this->portIsConfig_); };
 		std::map<int, int> const							&getSocketIsPort() const { return(this->socketIsPort_); };
 
 		class SocketCreateFailure : public std::exception {
@@ -105,14 +106,28 @@ class Server1
 		class CloseFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: Failed to close fd");
+					return ("Error: close failed");
+				}
+		};
+
+		class FcntlFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: fcntl failed");
+				}
+		};
+
+		class SetSockOptFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: setsockopt failed");
 				}
 		};
 
 	private:
 		std::vector<Client *>						clients_;
 		std::vector<ServerConfig>					config_;		// 1 node per server block
-		std::map<int, std::vector<ServerConfig *>>	portIsConfig_;	// key=port, value=config
+		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 };
 

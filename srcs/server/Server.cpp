@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 00:39:16 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 01:05:53 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server1::Server1(Config1 &config) : config_(config.getServerConfig()) {
+Server::Server(Config &config) : config_(config.getServerConfig()) {
 	
 	// Fills portIsConfig map
 	for (int i = 0; i < this->config_.size(); ++i) {
@@ -26,7 +26,7 @@ Server1::Server1(Config1 &config) : config_(config.getServerConfig()) {
 	}
 
 	// Creates sockets
-	for (std::map<int, std::vector<ServerConfig *>>::iterator it = portIsConfig_.begin(); it != portIsConfig_.end(); ++it) {
+	for (std::map<int, std::vector<ServerConfig *> >::iterator it = portIsConfig_.begin(); it != portIsConfig_.end(); ++it) {
 
 		int	status;
 		int	port = it->first;
@@ -44,9 +44,16 @@ Server1::Server1(Config1 &config) : config_(config.getServerConfig()) {
 			throw SocketCreateFailure();
 		std::cout << "Created socket fd : " << socketFd << std::endl;
 		
+		// Make socket non blocking
+		status = fcntl(socketFd, F_SETFL, O_NONBLOCK);
+		if (status == -1)
+			throw FcntlFailure();
+
 		// Make socket instantly reusable
 		int	optValue = 1;
 		setsockopt(socketFd, SOL_SOCKET, SO_REUSEADDR, &optValue, sizeof(optValue));
+		if (status == -1)
+			throw SetSockOptFailure();
 
 		// Bind socket to port
 		status = bind(socketFd, (struct sockaddr *)&socketData, sizeof(socketData));
@@ -65,7 +72,7 @@ Server1::Server1(Config1 &config) : config_(config.getServerConfig()) {
 	}
 }
 
-Server1::~Server1() {
+Server::~Server() {
 	
 	for (std::map<int, int>::iterator it = this->socketIsPort_.begin(); it != this->socketIsPort_.end(); ++it) {
 		int status;
@@ -77,5 +84,5 @@ Server1::~Server1() {
 	}
 }
 
-Server1::Server1() {
+Server::Server() {
 }
