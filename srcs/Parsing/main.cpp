@@ -6,11 +6,11 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 12:41:57 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/17 16:47:48 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/18 15:24:00 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "Config.hpp"
+#include "ConfigParser.hpp"
 
 int main(int argc, char *argv[])
 {
@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
 
     try
     {
-        Config config(argv[1]);
+        ConfigParser config(argv[1]);
         
 
     for (size_t i = 0; i < config.getTokens().size(); i++)
@@ -28,7 +28,6 @@ int main(int argc, char *argv[])
     }
 
         
-        // config.run();
     }
     catch (std::exception &e)
     {

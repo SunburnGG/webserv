@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   Location.hpp                                       :+:      :+:    :+:   */
+/*   LocationConfig.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -20,7 +20,7 @@
 #include <vector>
 
 
-class Location 
+class LocationConfig 
 {
 	private:
 	
@@ -42,10 +42,10 @@ class Location
 
 	public:
 
-		Location();
-		Location(Location const &other);
-		Location &operator=(Location const &other);
-		~Location();
+		LocationConfig();
+		LocationConfig(LocationConfig const &other);
+		LocationConfig &operator=(LocationConfig const &other);
+		~LocationConfig();
 
 		const std::string &getPath() const;
 		const std::string &getRoot() const;
@@ -61,17 +61,7 @@ class Location
 		const std::vector<std::string> &getMethods() const;
 		const std::vector<std::string> &getIndexFiles() const;
 		const std::map<std::string,std::string> &getCgi() const;
+
+		void	setPath(std::string const &path);
 };
 
-
-// class Location
-// {
-// 	public:
-// 		Location();
-// 		Location(Location const &other);
-// 		Location	&operator=(Location const &other);
-// 		~Location();
-
-// 	private:
-// 		std::map<std::string, std::string>	locations_;
-// };
