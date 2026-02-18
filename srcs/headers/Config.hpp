@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 11:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/17 13:05:26 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/18 12:01:01 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ class Config
 {
 	private:
     
-		std::vector<Server> servers_;
+		// std::vector<Server> servers_;
         std::vector<std::string> tokens_;
 
 	public:
@@ -25,9 +25,10 @@ class Config
 		Config	&operator=(Config const &other);
 		~Config();
 		
-		const std::vector<Server> &getServer() const;
-		const Server *findServer(int port, std::string const &host) const;
-
+		// const std::vector<ServerConfig> &getServer() const;
+		// const Server *findServer(int port, std::string const &host) const;
+        
+        const std::vector<std::string> getTokens(void) const;
         void    run();
 };
 

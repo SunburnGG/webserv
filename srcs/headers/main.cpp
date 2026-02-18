@@ -6,13 +6,13 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 12:41:57 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/17 13:05:14 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/17 16:47:48 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Config.hpp"
 
-int main(int argc, char** argv)
+int main(int argc, char *argv[])
 {
     if (argc != 2)
         return 1;
@@ -20,7 +20,15 @@ int main(int argc, char** argv)
     try
     {
         Config config(argv[1]);
-        config.run();
+        
+
+    for (size_t i = 0; i < config.getTokens().size(); i++)
+    {
+        std::cout << config.getTokens()[i] << std::endl;
+    }
+
+        
+        // config.run();
     }
     catch (std::exception &e)
     {

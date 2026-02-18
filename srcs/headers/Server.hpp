@@ -6,20 +6,19 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/17 12:52:27 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/18 12:00:00 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Location.hpp"
 
-class Server
+class ServerConfig
 {
 	private:
 	
-		std::string server_name_;
 		std::string root_;
 		
-		size_t max_size_;
+		size_t max_size_body;
 		
 		std::vector<Location> locations_;
 		std::vector<int> listen_;
@@ -27,10 +26,10 @@ class Server
 	
 	public:
 
-		Server();
-		Server(Server const &other);
-		Server &operator=(Server const &other);
-		~Server();
+		ServerConfig();
+		ServerConfig(ServerConfig const &other);
+		ServerConfig &operator=(ServerConfig const &other);
+		~ServerConfig();
 
 		const std::string &getServerName() const;
 		const std::string &getRoot() const;
