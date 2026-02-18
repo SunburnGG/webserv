@@ -51,7 +51,7 @@ Server::Server(Config &config) : config_(config.getServerConfig()) {
 
 		// Make socket instantly reusable
 		int	optValue = 1;
-		setsockopt(socketFd, SOL_SOCKET, SO_REUSEADDR, &optValue, sizeof(optValue));
+		status = setsockopt(socketFd, SOL_SOCKET, SO_REUSEADDR, &optValue, sizeof(optValue));
 		if (status == -1)
 			throw SetSockOptFailure();
 
