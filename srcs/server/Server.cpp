@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 15:59:47 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 23:54:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,12 +73,14 @@ Server::Server(Config &config) : config_(config.getServerConfig()), portIsConfig
 
 	// Prepare data for poll
 	for (std::map<int, int>::iterator it = socketIsPort_.begin(); it != socketIsPort_.end(); ++it) {
-		pollfd	pollFd;
+		// pollfd	pollFd;
 	
-		pollFd.fd = it->first;
-		pollFd.events = POLLIN;
-		pollFd.revents = 0;
-		this->pollFds_.push_back(pollFd);
+		// pollFd.fd = it->first;
+		// pollFd.events = POLLIN;
+		// pollFd.revents = 0;
+		// this->pollFds_.push_back(pollFd);
+		addFdPoll(it->first);
+		std::cout << "Added fd : " << it->first << " to poll" << std::endl;
 	}
 }
 
@@ -94,6 +96,39 @@ Server::~Server() {
 	}
 }
 
+// Add fd in poll
+void	Server::addFdPoll(int const &fd) {
+
+	pollfd	pollFd;
+
+	pollFd.fd = fd;
+	pollFd.events = POLLIN;
+	pollFd.revents = 0;
+	this->pollFds_.push_back(pollFd);
+}
+
+int		Server::acceptClient(int const &fd) {
+
+	sockaddr_storage	clientAddress;
+	socklen_t			clientAddressLen = sizeof(clientAddress);
+
+	int clientFd = accept(fd, (struct sockaddr *)&clientAddress, &clientAddressLen);
+	if (clientFd == -1) {
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return (clientFd);
+		throw AcceptFailure();
+	}
+	return (clientFd);
+}
+
+void	Server::closeClient(int const &clientFd) {
+	
+	int status = close(clientFd);
+	if (status == -1)
+		throw CloseFailure();
+	std::cout << "Closed socket fd : " << clientFd << std::endl;
+}
+
 void	Server::run() {
 	
 	// Request loop
@@ -104,22 +139,27 @@ void	Server::run() {
 		if (status == -1)
 			throw PollFailure();
 		
-		for (size_t j = 0; j < pollFds_.size(); ++j) {
-			if (pollFds_[j].revents & POLLIN) {
-
-				// Set up data for client
-				int					listeningFd = pollFds_[j].fd;
-				int					port = this->socketIsPort_[listeningFd];
-				sockaddr_storage	clientAddress;
-				socklen_t			clientAddressLen = sizeof(clientAddress);
+		for (size_t i = 0; i < pollFds_.size(); ++i) {
+			
+			// Skip fds without event
+			if (!(pollFds_[i].revents))
+				continue;
+			
+			// Fd where an event occured
+			int	listeningFd = pollFds_[i].fd;
+			
+			// Client closes connection from server
+			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
+				closeClient(listeningFd);
+				continue;
+			}
+			
+			// Check if listeningFd is a server socket
+			if (socketIsPort_.count(listeningFd)) {
 				
 				// Accept client connection, leading to creating a socket for client
-				int	clientFd = accept(listeningFd, (struct sockaddr *)&clientAddress, &clientAddressLen);
-				if (clientFd == -1) {
-					if (errno == EAGAIN || errno == EWOULDBLOCK)
-						continue;
-					throw AcceptFailure();
-				}
+				int	clientFd = acceptClient(listeningFd);
+				int	port = this->socketIsPort_[listeningFd];
 				std::cout << "New connection in port : " << port << std::endl;
 				std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
 
@@ -128,6 +168,13 @@ void	Server::run() {
 				if (status == -1)
 					throw FcntlFailure();
 
+				// Add client fd to poll
+				addFdPoll(clientFd);
+				std::cout << "Added fd : " << clientFd << " to poll" << std::endl;
+			}
+			// listeningFd is a client socket
+			else {
+				// handleRequest(listeningFd);
 			}
 		}
 	}

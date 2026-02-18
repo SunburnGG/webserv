@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 15:45:34 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 23:54:18 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -152,11 +152,16 @@ class Server
 		Server(Server const &other);
 		Server	&operator=(Server const &other);
 
+		void	addFdPoll(int const &fd);
+		int		acceptClient(int const &fd);
+		void	closeClient(int const &clientFd);
+		// void	handleRequest(int const &fd);
+
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 		std::vector<pollfd>							pollFds_;
-		std::vector<Client *>						clients_;
+		std::map<int, Client *>						clients_;		// key=clientFd, value=clientRequestData
 };
 
 #endif
