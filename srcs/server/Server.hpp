@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 15:15:42 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 15:45:34 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@
 # include <poll.h>
 # include <string.h>
 # include <unistd.h>
+# include <errno.h>
 
 # define MAX_CONNECTIONS 10
 
@@ -154,6 +155,7 @@ class Server
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
+		std::vector<pollfd>							pollFds_;
 		std::vector<Client *>						clients_;
 };
 
