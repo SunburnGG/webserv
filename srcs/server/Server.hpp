@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 01:06:32 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 14:20:11 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,12 @@
 # include <exception>
 # include <map>
 # include <vector>
+# include <string>
 # include <arpa/inet.h>
 # include <netinet/in.h>
 # include <sys/socket.h>
 # include <fcntl.h>
+# include <poll.h>
 # include <string.h>
 # include <unistd.h>
 
@@ -31,14 +33,17 @@
 class ServerConfig {
 
 	public:
-		ServerConfig() {};
 		ServerConfig(std::vector<int> &listen) { this->listen_ = listen; };
+		ServerConfig(ServerConfig const &other) { if (this != &other){*this = other;} };
+		ServerConfig	&operator=(ServerConfig const &other) { if (this != &other){this->listen_ = other.listen_;} return(*this); };
 		~ServerConfig() {};
 
-		std::vector<int>	getListen() const { return(this->listen_); };
-		void				setListen(std::vector<int> &listen) { this->listen_ = listen; };
+		std::vector<int> const	&getListen() const { return(this->listen_); };
+		void					setListen(std::vector<int> &listen) { this->listen_ = listen; };
 
 	private:
+		ServerConfig();
+
 		std::vector<int> listen_;
 		// std::string server_name_;
 		// std::string root_;
@@ -52,13 +57,17 @@ class Config {
 	
 	public:
 		Config();
+		Config(std::string &path);
+		Config(Config const &other);
+		Config	&operator=(Config const &other);
 		~Config();
 
-		std::vector<ServerConfig>	getServerConfig() const { return(this->serverConfig_); };
+		std::vector<ServerConfig> const	&getServerConfig() const { return(this->serverConfig_); };
 	
 		// const std::vector<ServerConfig> &getServer() const;
 	
 	private:
+
 		std::vector<ServerConfig>	serverConfig_;
 		
 };
@@ -67,7 +76,6 @@ class Config {
 class Server
 {
 	public:
-		Server();
 		Server(Config &config);
 		~Server();
 
@@ -124,7 +132,25 @@ class Server
 				}
 		};
 
+		class PollFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: poll failed");
+				}
+		};		
+
+		class AcceptFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: accept failed");
+				}
+		};	
+
 	private:
+		Server();
+		Server(Server const &other);
+		Server	&operator=(Server const &other);
+
 		std::vector<Client *>						clients_;
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config

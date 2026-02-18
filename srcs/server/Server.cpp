@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 01:05:53 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/18 14:22:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(Config &config) : config_(config.getServerConfig()) {
+Server::Server(Config &config) : config_(config.getServerConfig()), clients_(), portIsConfig_(), socketIsPort_() {
 	
 	// Fills portIsConfig map
 	for (int i = 0; i < this->config_.size(); ++i) {
@@ -84,5 +84,46 @@ Server::~Server() {
 	}
 }
 
-Server::Server() {
+void	Server::run() {
+
+	std::cout << "Number of opened fds : " << this->portIsConfig_.size() << std::endl;
+
+	// Setup pollFds for poll
+	size_t	numberFds = this->socketIsPort_.size();
+	pollfd	pollFds[numberFds];
+	for (struct { std::map<int, int>::iterator	it; size_t i; } iter = { socketIsPort_.begin(), 0 }; iter.it != socketIsPort_.end() && iter.i < numberFds; ++iter.it, ++iter.i ) {
+		pollFds[iter.i].fd = iter.it->first; // socketFd
+		pollFds[iter.i].events = POLLIN; // has something to read in fd
+	}
+	
+	// Request loop
+	while (true) {
+
+		// Poll
+		int status;
+		status = poll(pollFds, numberFds, 0);
+		if (status == -1)
+			throw PollFailure();
+		
+		for (size_t j = 0; j < numberFds; ++j) {
+			if (pollFds[j].revents & POLLIN) {
+				// Set up data for client
+				int	listeningFd = pollFds[j].fd;
+				sockaddr_storage	clientAddress;
+				socklen_t			clientAddressLen = sizeof(clientAddress);
+				
+				// Accept client connection, leading to creating a socket for client
+				int	clientFd = accept(listeningFd, (struct sockaddr *)&clientAddress, &clientAddressLen);
+				if (clientFd == -1)
+					throw AcceptFailure();
+				
+				// Make client socket non blocking
+				status = fcntl(clientFd, F_SETFL, O_NONBLOCK);
+				if (status == -1)
+					throw FcntlFailure();
+
+				std::cout << "New connection in port : " << pollFds[j].fd << std::endl;
+			}
+		}
+	}
 }
