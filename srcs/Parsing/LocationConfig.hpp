@@ -29,7 +29,7 @@ class LocationConfig
 		std::string redirect_target_;
 		std::string upload_path_;
 		
-		bool autoindex_;
+		bool auto_index_;
 		bool redirect_enabled_;
 		bool upload_enabled_;
 		
@@ -38,7 +38,7 @@ class LocationConfig
 		std::vector<std::string> methods_;
 		std::vector<std::string> index_files_;
 
-		std::map<std::string, std::string> cgi_; 
+		std::map<std::string, std::string> CGI_; 
 
 	public:
 
@@ -46,6 +46,8 @@ class LocationConfig
 		LocationConfig(LocationConfig const &other);
 		LocationConfig &operator=(LocationConfig const &other);
 		~LocationConfig();
+
+//----------------------------------------------------------------------------
 
 		const std::string &getPath() const;
 		const std::string &getRoot() const;
@@ -62,6 +64,21 @@ class LocationConfig
 		const std::vector<std::string> &getIndexFiles() const;
 		const std::map<std::string,std::string> &getCgi() const;
 
+//----------------------------------------------------------------------------
+
 		void	setPath(std::string const &path);
+		void	setRoot(std::string const &root);
+		void	setRedirectTarget(std::string const &redirect_target);
+		void	setUploadPath(std::string const &redirect_path);
+
+		void 	setAutoIndex(bool value);
+		void	setRedirect_enabled(bool value);
+		void	setUploadEnabled(bool value);
+
+		void	setRedirectCode(std::string const &code);
+
+		void	addMethods(std::string const &method);
+		void	addIndexFiles(std::string const &index_file);
+		void	addCGI(std::string const &extension, std::string const &path);
 };
 

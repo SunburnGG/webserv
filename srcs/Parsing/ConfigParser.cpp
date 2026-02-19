@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/18 17:27:54 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/19 16:42:27 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -111,23 +111,61 @@ void    ConfigParser::validate_blocks() const
         throw std::runtime_error("Unclosed block detected");
 }
 
+//----------------------------------
+
 void    ConfigParser::parse_location_directive(LocationConfig &location)
 {
-    
+    std::string directive = collect_token();
+
+    if (directive == "root")
+    {
+        location.setRoot(collect_token());
+        expect(";");
+    }
+    else if (directive == "autoindex")
+    {
+        location.setAutoIndex(collect_token() == "on");
+        expect(";");
+    }
+    else if (directive == "index")
+    {
+        while (GetCurrentToken() != ";")
+        {
+            location.addIndexFiles(collect_token());
+        }
+        expect(";");
+    }
+    else if (directive == "allow_methods")
+    {
+        while (GetCurrentToken() != ";")
+            location.addMethods(collect_token());
+        expect(";");
+    }
+    else if (directive == "cgi_pass")
+    {
+        std::string extension = collect_token();
+        std::string path = collect_token();
+        location.addCGI(extension, path);
+        expect(";");
+    }
+    else if (directive == "location")
+        throw std::runtime_error("Nested location blocks not allowed");
+    else
+        throw std::runtime_error("Unknow directive in location block : " + directive);
 }
+
+//-----------------------------------------------------------------------
 
 LocationConfig ConfigParser::parse_location()
 {
     LocationConfig location;
     
-    expect("location");
-    
-    std::string path = advance_token();
+    std::string path = collect_token();
     location.setPath(path);
     expect("{");
-    while (tokens_[current_token_] != "}")
+    while (GetCurrentToken() != "}")
     {
-        std::string directive = advance_token();
+        parse_location_directive(location);
     }
     expect("}");
     return location;
@@ -141,21 +179,34 @@ ServerConfig ConfigParser::parse_server()
 
     ServerConfig server;
 
-    while (tokens_[current_token_] != "}")
+    while (GetCurrentToken() != "}")
     {
-        std::string directive = advance_token();
+        std::string directive = collect_token();
         if (directive == "listen")
         {
-            std::string port = advance_token();
+            std::string port = collect_token();
             expect(";");
             server.addListen(port);
+        }
+        else if (directive == "root")
+        {
+            server.setRoot(collect_token());
+            expect(";");
+        }
+        else if (directive == "index")
+        {
+            while (GetCurrentToken() != ";")
+            {
+                server.addIndexFiles(collect_token());
+            }
+            expect(";");
         }
         else if (directive == "location")
         {
             server.addLocation(parse_location());
         }
         else
-            throw std::runtime_error("Unknown directive in server block");
+            throw std::runtime_error("Invalid directive in server block : " + directive);
     }
 
     expect("}");
@@ -210,7 +261,7 @@ const std::string &ConfigParser::GetCurrentToken() const
 }
 
 
-std::string ConfigParser::advance_token()
+std::string ConfigParser::collect_token()
 {
     if (current_token_ >= tokens_.size())
         throw std::runtime_error("Unexpected end of file");
