@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 23:54:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/19 15:43:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,14 +73,7 @@ Server::Server(Config &config) : config_(config.getServerConfig()), portIsConfig
 
 	// Prepare data for poll
 	for (std::map<int, int>::iterator it = socketIsPort_.begin(); it != socketIsPort_.end(); ++it) {
-		// pollfd	pollFd;
-	
-		// pollFd.fd = it->first;
-		// pollFd.events = POLLIN;
-		// pollFd.revents = 0;
-		// this->pollFds_.push_back(pollFd);
 		addFdPoll(it->first);
-		std::cout << "Added fd : " << it->first << " to poll" << std::endl;
 	}
 }
 
@@ -102,9 +95,20 @@ void	Server::addFdPoll(int const &fd) {
 	pollfd	pollFd;
 
 	pollFd.fd = fd;
-	pollFd.events = POLLIN;
+	pollFd.events = POLLIN; // event we want a notification from
 	pollFd.revents = 0;
 	this->pollFds_.push_back(pollFd);
+	std::cout << "Added fd : " << fd << " to poll" << std::endl;
+}
+
+void	Server::delFdPoll(int const &fd) {
+	
+	for (std::vector<pollfd>::iterator it = this->pollFds_.begin(); it != this->pollFds_.end(); ++it) {
+		if (it->fd == fd) {
+			this->pollFds_.erase(it);
+			std::cout << "Deleted fd : " << fd << " to poll" << std::endl;
+		}
+	}
 }
 
 int		Server::acceptClient(int const &fd) {
@@ -118,6 +122,12 @@ int		Server::acceptClient(int const &fd) {
 			return (clientFd);
 		throw AcceptFailure();
 	}
+
+	// Make client socket non blocking
+	int status = fcntl(clientFd, F_SETFL, O_NONBLOCK);
+	if (status == -1)
+		throw FcntlFailure();
+
 	return (clientFd);
 }
 
@@ -129,13 +139,54 @@ void	Server::closeClient(int const &clientFd) {
 	std::cout << "Closed socket fd : " << clientFd << std::endl;
 }
 
+void	Server::sendResponse(char *request) {
+	(void)request;
+}
+
+void	Server::parseRequest(char *buffer) {
+
+	std::string	raw(buffer);
+	Request		request(raw);
+
+	request.display();
+}
+
+void	Server::handleRequest(int const &clientFd) {
+	
+	std::cout << "Handle request fd : " << clientFd << std::endl;
+	
+	char	request[MAX_REQUEST_SIZE];
+
+	// Reading request from client
+	int bytes_read = recv(clientFd, request, MAX_REQUEST_SIZE, 0);
+	if (bytes_read > 0) {
+		request[bytes_read] = '\0';
+		parseRequest(request);
+		sendResponse(request);
+		// std::cout << "Received message from client socket : " << buffer << std::endl;
+		// int bytes_sent = send(clientFd, receivedMsg.c_str(), receivedMsg.size(), 0);
+		// if (bytes_sent == static_cast<int>(receivedMsg.size()))
+		// 	std::cout << "Sent full message to client socket : " << clientFd << " : " << receivedMsg << std::endl;
+		// else
+		// 	std::cout << "Sent partial message to client socket : " << clientFd << std::endl;		
+	}
+	else if (bytes_read <= 0) {
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return;
+		if (bytes_read == 0)
+			std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
+		closeClient(clientFd);
+		delFdPoll(clientFd);
+	}
+}
+
 void	Server::run() {
 	
 	// Request loop
 	while (true) {
 
 		// Poll
-		int status = poll(pollFds_.data(), pollFds_.size(), -1);
+		int status = poll(pollFds_.data(), pollFds_.size(), -1); // -1 makes poll wait until there is an event in a fd
 		if (status == -1)
 			throw PollFailure();
 		
@@ -163,19 +214,28 @@ void	Server::run() {
 				std::cout << "New connection in port : " << port << std::endl;
 				std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
 
-				// Make client socket non blocking
-				status = fcntl(clientFd, F_SETFL, O_NONBLOCK);
-				if (status == -1)
-					throw FcntlFailure();
-
 				// Add client fd to poll
 				addFdPoll(clientFd);
-				std::cout << "Added fd : " << clientFd << " to poll" << std::endl;
 			}
 			// listeningFd is a client socket
 			else {
-				// handleRequest(listeningFd);
+				if (pollFds_[i].revents & POLLIN) {
+					handleRequest(listeningFd);
+					pollFds_[i].events = POLLOUT;
+				}
+				// else if (pollFds_[i].revents & POLLOUT) {
+				// 	closeClient(listeningFd);
+				// }
 			}
 		}
 	}
 }
+
+// Je parcours tous les pollFds en boucle en attendant un event
+// S'il y a un event, je regarde d'abord si ne n'est pas un event signalant une erreur ou bien la deconnection d'un client
+// Je regarde ensuite si le fd contenant l'event est un socket de serveur ou de client
+// Si c'est un socket serveur, je sais que l'event est POLLIN donc,
+// j'accepte la connexion du client et je l'ajoute a pollFds
+// Si ce n'est pas un socket serveur, alors c'est un socket client
+// Je gere donc la requete du client
+// 

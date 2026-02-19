@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 23:54:18 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/19 15:25:11 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define SERVER_HPP
 
 # include "../client/Client.hpp"
+# include "../request/Request.hpp"
 # include <iostream>
 # include <exception>
 # include <map>
@@ -29,6 +30,7 @@
 # include <errno.h>
 
 # define MAX_CONNECTIONS 10
+# define MAX_REQUEST_SIZE 4096
 
 // ServerConfig sert juste de stockage pour la data
 class ServerConfig {
@@ -153,9 +155,12 @@ class Server
 		Server	&operator=(Server const &other);
 
 		void	addFdPoll(int const &fd);
+		void	delFdPoll(int const &fd);
 		int		acceptClient(int const &fd);
 		void	closeClient(int const &clientFd);
-		// void	handleRequest(int const &fd);
+		void	handleRequest(int const &clientFd);
+		void	parseRequest(char *buffer);
+		void	sendResponse(char *request);
 
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
