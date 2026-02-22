@@ -6,20 +6,45 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:23:32 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/19 16:30:30 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/22 17:53:15 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ServerConfig.hpp"
 
-ServerConfig::ServerConfig()
+ServerConfig::ServerConfig() : max_size_body_(0)
 {
-    
+    return ;
 }
 
 ServerConfig::~ServerConfig()
 {
-    
+    return ;
+}
+
+ServerConfig::ServerConfig(ServerConfig const &other) :   
+    root_(other.root_), 
+    max_size_body_(other.max_size_body_),
+    listen_(other.listen_),
+    index_files_(other.index_files_),
+    error_page_(other.error_page_),
+    locations_(other.locations_)
+{
+    return ;
+}
+
+ServerConfig &ServerConfig::operator=(ServerConfig const &other)
+{
+    if (this != &other)
+    {
+        root_ = other.root_;
+        max_size_body_ = other.max_size_body_;
+        locations_ = other.locations_;
+        listen_ = other.listen_;
+        error_page_ = other.error_page_;
+        index_files_ = other.index_files_;
+    }
+    return (*this);
 }
 
 //-----------------------------------------------------------------------------
@@ -58,16 +83,20 @@ const std::vector<std::string> &ServerConfig::getIndexFiles() const
 //---------------------------------------------------------------------------
 //---------------------------------------------------------------------------
 
-
-
 void	ServerConfig::setRoot(std::string const &root)
 {
     this->root_ = root;
 }
 
-void	ServerConfig::setMaxSizeBody(size_t const max_size_body)
+void	ServerConfig::setMaxSizeBody(std::string const max_size_body)
 {
-    this->max_size_body_= max_size_body;
+    std::istringstream iss(max_size_body);
+    size_t n;
+    char c;
+    if (!(iss >> n) || (iss >> c))
+        throw std::runtime_error("Invalid max size body value");
+    
+    this->max_size_body_= n;
 }
 
 void	ServerConfig::addLocation(LocationConfig const &location)
@@ -75,8 +104,7 @@ void	ServerConfig::addLocation(LocationConfig const &location)
     this->locations_.push_back(location);
 }
 
-
-void ServerConfig::addListen(std::string const &port)
+void    ServerConfig::addListen(std::string const &port)
 {
     std::istringstream iss(port);
     int n;
@@ -87,16 +115,67 @@ void ServerConfig::addListen(std::string const &port)
 
     if (n <= 0 || n > 65535)
         throw std::runtime_error("Port out of range");
-
+    if (find(listen_.begin(), listen_.end(), n) != listen_.end())
+        throw std::runtime_error("Duplicate listen port");
     listen_.push_back(n);
 }
 
-void	ServerConfig::setErrorPage(std::map<int, std::string> const &error_page)
+void    ServerConfig::addErrorPage(const std::string &code, const std::string& path)
 {
-    this->error_page_ = error_page;
+    std::istringstream iss(code);
+    int n;
+    char c;
+    
+    if (!(iss >> n) || (iss >> c))
+        throw std::runtime_error("Invalid listen value");
+        
+    error_page_[n] = path;
 }
+
+// void	ServerConfig::setErrorPage(std::map<int, std::string> const &error_page)
+// {
+//     this->error_page_ = error_page;
+// }
 
 void    ServerConfig::addIndexFiles(std::string const &index_file)
 {
     this->index_files_.push_back(index_file);
+}
+
+void    ServerConfig::validateServer() const
+{
+    if (listen_.empty())
+        throw std::runtime_error("Server must have at least one listen directive");
+
+    if (root_.empty())
+        throw std::runtime_error("Server must define root");
+}
+
+void ServerConfig::print() const
+{
+    std::cout << "Server:" << std::endl;
+    std::cout << "  root: " << root_ << std::endl;
+    std::cout << "  max_body_size: " << max_size_body_ << std::endl;
+
+    std::cout << "  listen: ";
+    for (size_t i = 0; i < listen_.size(); ++i)
+        std::cout << listen_[i] << " ";
+    std::cout << std::endl;
+
+    std::cout << "  index files: ";
+    for (size_t i = 0; i < index_files_.size(); ++i)
+        std::cout << index_files_[i] << " ";
+    std::cout << std::endl;
+
+    std::cout << "  error pages:" << std::endl;
+    for (std::map<int, std::string>::const_iterator it = error_page_.begin(); it != error_page_.end(); ++it)
+    {
+        std::cout << "    " << it->first << " -> " << it->second << std::endl;
+    }
+
+    std::cout << "  Locations:" << std::endl;
+    for (size_t i = 0; i < locations_.size(); ++i)
+    {
+        locations_[i].print();
+    }
 }

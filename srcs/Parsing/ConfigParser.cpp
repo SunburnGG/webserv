@@ -6,12 +6,43 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/19 16:42:27 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/22 18:06:47 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "ConfigParser.hpp"
 
+ConfigParser::ConfigParser(const std::string &filename) : filename_(filename), current_token_(0)
+{
+    file_to_tokens();
+    validate_braces();
+    validate_blocks();
+    parse_tokens();
+}
+
+ConfigParser::~ConfigParser(void)
+{
+    return ;
+}
+
+ConfigParser::ConfigParser(ConfigParser const &other) : filename_(other.filename_), tokens_(other.tokens_) , servers_(other.servers_), current_token_(other.current_token_)
+{
+    return ;
+}
+
+ConfigParser &ConfigParser::operator=(ConfigParser const &other)
+{
+    if (this != &other)
+    {
+        filename_ = other.filename_;
+        tokens_ = other.tokens_;
+        servers_ = other.servers_;
+        current_token_ = other.current_token_;
+    }
+    return (*this);
+}
+
+//----------------------------------------------------------------------------------------------------
 
 void   ConfigParser::file_to_tokens()
 {
@@ -115,36 +146,58 @@ void    ConfigParser::validate_blocks() const
 
 void    ConfigParser::parse_location_directive(LocationConfig &location)
 {
-    std::string directive = collect_token();
+    std::string directive = collectToken();
 
     if (directive == "root")
     {
-        location.setRoot(collect_token());
+        location.setRoot(collectToken());
         expect(";");
     }
     else if (directive == "autoindex")
     {
-        location.setAutoIndex(collect_token() == "on");
+        location.setAutoIndex(collectToken() == "on");
         expect(";");
     }
     else if (directive == "index")
     {
         while (GetCurrentToken() != ";")
         {
-            location.addIndexFiles(collect_token());
+            if (GetCurrentToken() == "}")
+                throw std::runtime_error("Missing ';' before closing brace");
+            location.addIndexFiles(collectToken());
         }
         expect(";");
     }
     else if (directive == "allow_methods")
     {
         while (GetCurrentToken() != ";")
-            location.addMethods(collect_token());
+        {
+            if (GetCurrentToken() == "}")
+                throw std::runtime_error("Missing ';' before closing brace");
+            location.addMethods(collectToken());
+        }
+        expect(";");
+    }
+    else if (directive == "client_max_body_size")
+    {
+            location.setMaxSizeBody(collectToken());
+            expect(";");
+    }
+    else if (directive == "upload_path")
+    {
+        location.setUploadPath(collectToken());
+        expect(";");
+    }
+    else if (directive == "return")
+    {
+        location.setRedirectCode(collectToken());
+        location.setRedirectPath(collectToken());
         expect(";");
     }
     else if (directive == "cgi_pass")
     {
-        std::string extension = collect_token();
-        std::string path = collect_token();
+        std::string extension = collectToken();
+        std::string path = collectToken();
         location.addCGI(extension, path);
         expect(";");
     }
@@ -160,7 +213,7 @@ LocationConfig ConfigParser::parse_location()
 {
     LocationConfig location;
     
-    std::string path = collect_token();
+    std::string path = collectToken();
     location.setPath(path);
     expect("{");
     while (GetCurrentToken() != "}")
@@ -171,7 +224,6 @@ LocationConfig ConfigParser::parse_location()
     return location;
 }
 
-
 ServerConfig ConfigParser::parse_server()
 {
     expect("server");
@@ -181,24 +233,38 @@ ServerConfig ConfigParser::parse_server()
 
     while (GetCurrentToken() != "}")
     {
-        std::string directive = collect_token();
+        std::string directive = collectToken();
         if (directive == "listen")
         {
-            std::string port = collect_token();
+            std::string port = collectToken();
             expect(";");
             server.addListen(port);
         }
         else if (directive == "root")
         {
-            server.setRoot(collect_token());
+            server.setRoot(collectToken());
             expect(";");
         }
         else if (directive == "index")
         {
             while (GetCurrentToken() != ";")
             {
-                server.addIndexFiles(collect_token());
+                if (GetCurrentToken() == "}")
+                    throw std::runtime_error("Missing ';' before closing brace");
+                server.addIndexFiles(collectToken());
             }
+            expect(";");
+        }
+        else if (directive == "error_page")
+        {
+            std::string code = collectToken();
+            std::string path = collectToken();
+            server.addErrorPage(code, path);
+            expect(";");
+        }
+        else if (directive == "client_max_body_size")
+        {
+            server.setMaxSizeBody(collectToken());
             expect(";");
         }
         else if (directive == "location")
@@ -210,36 +276,24 @@ ServerConfig ConfigParser::parse_server()
     }
 
     expect("}");
+    server.validateServer();
     return server;
 }
 
 
 void ConfigParser::parse_tokens()
 {
-    for (size_t i = 0; i < tokens_.size(); ++i)
+    while (current_token_ < tokens_.size())
     {
-        if (tokens_[i] == "server")
-        {
-            parse_server();
-        }
+        if (GetCurrentToken() == "server")
+            servers_.push_back(parse_server());
+        else
+            throw std::runtime_error("Not a server block in config");
     }
 }
 
 
 //------------------------------------------------------------------------------------------------
-
-ConfigParser::ConfigParser(const std::string &filename) : filename_(filename), current_token_(0)
-{
-    file_to_tokens();
-    validate_braces();
-    validate_blocks();
-    parse_tokens();
-}
-
-ConfigParser::~ConfigParser(void)
-{
-    return ;
-}
 
 std::vector<std::string> const &ConfigParser::getTokens(void) const
 {
@@ -261,7 +315,7 @@ const std::string &ConfigParser::GetCurrentToken() const
 }
 
 
-std::string ConfigParser::collect_token()
+std::string ConfigParser::collectToken()
 {
     if (current_token_ >= tokens_.size())
         throw std::runtime_error("Unexpected end of file");
@@ -279,4 +333,14 @@ void ConfigParser::expect(const std::string &expected)
         throw std::runtime_error("Expected '" + expected + "', got '" + tokens_[current_token_] + "'");
 
     current_token_++;
+}
+
+
+void ConfigParser::printServers() const
+{
+    for (size_t i = 0; i < servers_.size(); ++i)
+    {
+        servers_[i].print();
+        std::cout << "---------------------------------" << std::endl;
+    }
 }

@@ -13,7 +13,7 @@
 #include <map>
 #include <string>
 #include <vector>
-
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -26,7 +26,7 @@ class LocationConfig
 	
 		std::string path_;
 		std::string root_;
-		std::string redirect_target_;
+		std::string redirect_path_;
 		std::string upload_path_;
 		
 		bool auto_index_;
@@ -34,6 +34,7 @@ class LocationConfig
 		bool upload_enabled_;
 		
 		int redirect_code_;
+		size_t max_size_body_;
 		
 		std::vector<std::string> methods_;
 		std::vector<std::string> index_files_;
@@ -54,31 +55,37 @@ class LocationConfig
 		const std::string &getRedirectTarget() const;
 		const std::string &getUploadPath() const;
 		
-		bool isAutoindexEnabled() const;
-		bool hasRedirect() const;
-		bool isUploadEnabled() const;
+		bool	isAutoindexEnabled() const;
+		bool	hasRedirect() const;
+		bool	isUploadEnabled() const;
 
-		int getRedirectCode() const;
+		int		getRedirectCode() const;
+		size_t 	getMaxSizeBody() const;
 		
-		const std::vector<std::string> &getMethods() const;
-		const std::vector<std::string> &getIndexFiles() const;
-		const std::map<std::string,std::string> &getCgi() const;
+		const	std::vector<std::string> &getMethods() const;
+		const	std::vector<std::string> &getIndexFiles() const;
+		const	std::map<std::string,std::string> &getCgi() const;
 
 //----------------------------------------------------------------------------
 
 		void	setPath(std::string const &path);
 		void	setRoot(std::string const &root);
-		void	setRedirectTarget(std::string const &redirect_target);
+		void	setRedirectPath(std::string const &redirect_target);
 		void	setUploadPath(std::string const &redirect_path);
 
 		void 	setAutoIndex(bool value);
-		void	setRedirect_enabled(bool value);
+		void	setRedirectEnabled(bool value);
 		void	setUploadEnabled(bool value);
 
 		void	setRedirectCode(std::string const &code);
+		void	setMaxSizeBody(std::string const max_size_body);
 
 		void	addMethods(std::string const &method);
 		void	addIndexFiles(std::string const &index_file);
 		void	addCGI(std::string const &extension, std::string const &path);
+
+		void	print() const;
+
+		// void print(std::ostream& os, int indent = 0) const;
 };
 
