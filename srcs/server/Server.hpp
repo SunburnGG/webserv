@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/19 15:25:11 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/24 17:01:26 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,7 @@
 # include <string.h>
 # include <unistd.h>
 # include <errno.h>
+# include <stdlib.h>
 
 # define MAX_CONNECTIONS 10
 # define MAX_REQUEST_SIZE 4096
@@ -149,6 +150,13 @@ class Server
 				}
 		};	
 
+		class SendFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: send failed");
+				}
+		};	
+
 	private:
 		Server();
 		Server(Server const &other);
@@ -158,9 +166,13 @@ class Server
 		void	delFdPoll(int const &fd);
 		int		acceptClient(int const &fd);
 		void	closeClient(int const &clientFd);
-		void	handleRequest(int const &clientFd);
-		void	parseRequest(char *buffer);
-		void	sendResponse(char *request);
+	
+		void	handleRequest(Client *client, pollfd &pollFd);
+		bool	isRequestComplete(std::string &request);
+		void	parseRequest(Client *client);
+
+		void	handleResponse(Client *client, pollfd &pollFd);
+		void	createResponse(Client *client);
 
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/19 15:43:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/24 18:59:27 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,6 +107,7 @@ void	Server::delFdPoll(int const &fd) {
 		if (it->fd == fd) {
 			this->pollFds_.erase(it);
 			std::cout << "Deleted fd : " << fd << " to poll" << std::endl;
+			break ;
 		}
 	}
 }
@@ -128,6 +129,10 @@ int		Server::acceptClient(int const &fd) {
 	if (status == -1)
 		throw FcntlFailure();
 
+	int	port = this->socketIsPort_[fd];
+	std::cout << "New connection in port : " << port << std::endl;
+	std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
+	
 	return (clientFd);
 }
 
@@ -139,44 +144,123 @@ void	Server::closeClient(int const &clientFd) {
 	std::cout << "Closed socket fd : " << clientFd << std::endl;
 }
 
-void	Server::sendResponse(char *request) {
-	(void)request;
-}
-
-void	Server::parseRequest(char *buffer) {
-
-	std::string	raw(buffer);
-	Request		request(raw);
-
-	request.display();
-}
-
-void	Server::handleRequest(int const &clientFd) {
+void	Server::handleResponse(Client *client, pollfd &pollFd) {
 	
-	std::cout << "Handle request fd : " << clientFd << std::endl;
-	
-	char	request[MAX_REQUEST_SIZE];
+	int	clientFd		= client->getFd();
+	int	clientBytesSent = client->getBytesSent();
 
-	// Reading request from client
-	int bytes_read = recv(clientFd, request, MAX_REQUEST_SIZE, 0);
-	if (bytes_read > 0) {
-		request[bytes_read] = '\0';
-		parseRequest(request);
-		sendResponse(request);
-		// std::cout << "Received message from client socket : " << buffer << std::endl;
-		// int bytes_sent = send(clientFd, receivedMsg.c_str(), receivedMsg.size(), 0);
-		// if (bytes_sent == static_cast<int>(receivedMsg.size()))
-		// 	std::cout << "Sent full message to client socket : " << clientFd << " : " << receivedMsg << std::endl;
-		// else
-		// 	std::cout << "Sent partial message to client socket : " << clientFd << std::endl;		
-	}
-	else if (bytes_read <= 0) {
+	// Sending response to client
+	int	bytes_sent = send(client->getFd(), client->getResponse().c_str() + client->getBytesSent(), client->getResponse().size() - client->getBytesSent(), 0);
+	if (bytes_sent == -1) {
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return;
-		if (bytes_read == 0)
-			std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
+			return ;
+		throw SendFailure();
+	}
+	std::cout << "Sent " << bytes_sent << " bytes to client fd : " << clientFd << std::endl;
+
+	// Counting bytes sent
+	if (bytes_sent > 0)
+		client->setBytesSent(clientBytesSent + bytes_sent);
+	
+	// Client received complete response
+	if (client->getBytesSent() == client->getResponse().size()) {
 		closeClient(clientFd);
 		delFdPoll(clientFd);
+		delete clients_[clientFd];
+		clients_.erase(clientFd);
+	}
+}
+
+void	Server::parseRequest(Client *client) {
+
+	std::string	raw = client->getRequestRaw();
+	Request		parsedRequest(raw);
+
+	parsedRequest.display();
+	client->setRequestParsed(parsedRequest);
+}
+
+void	Server::createResponse(Client *client) {
+	client->setResponse("Received your request");
+}
+
+bool	Server::isRequestComplete(std::string &request) {
+	
+	// "\r\n\r\n" is the terminator for a header
+	size_t	headerEnd = request.find("\r\n\r\n");
+	if (headerEnd == std::string::npos)
+		return (false);
+	
+	if (request.compare(0, 3, "GET") == 0)
+		return (true);
+
+	if (request.compare(0, 4, "POST") == 0) {
+		// Find Content-Lenght value to compare with body size
+		size_t	pos = request.find("Content-Length:");
+		if (pos == std::string::npos)
+			return (false);
+		
+		// "\r\n" is the terminator for a line
+		// Search from the pos where we found "Content-Length:"
+		size_t	lineEnd = request.find("\r\n", pos);
+		if (lineEnd == std::string::npos)
+			return (false);
+		// 15 is len of "Content-Length:"
+		// (pos + 15) is the pos after "Content-Length:"
+		// lineEnd - (pos + 15) is the pos before "\r\n"
+		int contentLength = atoi(request.substr(pos + 15, lineEnd - (pos + 15)).c_str());
+		// Positions sums to request size, request is complete
+		// headerEnd + 4 = Header lenght, 4 = "\r\n\r\n"
+		if (request.size() >= headerEnd + 4 + contentLength)
+			return (true);
+	}
+	return (false);
+}
+
+void	Server::handleRequest(Client *client, pollfd &pollFd) {
+	
+	std::cout << "Handle request fd : " << pollFd.fd << std::endl;
+	
+	char	buffer[MAX_REQUEST_SIZE];
+	int		clientFd = client->getFd();
+
+	// Reading request from client
+	int bytes_read = recv(clientFd, buffer, MAX_REQUEST_SIZE, 0);
+	std::cout << "Read " << bytes_read << " bytes from client fd : " << clientFd << std::endl; 
+
+	// Clean if error or skip if chunked
+	if (bytes_read < 0) {
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return ;
+		std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
+		closeClient(clientFd);
+		delFdPoll(clientFd);
+		delete clients_[clientFd];
+		clients_.erase(clientFd);
+		std::cout << "Delete Client Fd : " << clientFd << std::endl;
+		return ;
+	}
+
+	// End of request
+	else if (bytes_read == 0) {
+		std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
+		closeClient(clientFd);
+		delFdPoll(clientFd);
+		clients_.erase(clientFd);
+		std::cout << "Delete Client Fd : " << clientFd << std::endl;
+		return ;
+	}
+
+	// Append bytes read to request until completion
+	client->appendRequest(buffer, bytes_read);
+	
+	// Request is complete, create a response
+	std::string	request = client->getRequestRaw();
+	if (isRequestComplete(request)) {
+		parseRequest(client);
+		createResponse(client);
+		client->setState(WRITING);
+		pollFd.events = POLLOUT;
 	}
 }
 
@@ -190,42 +274,50 @@ void	Server::run() {
 		if (status == -1)
 			throw PollFailure();
 		
+		// Looking through every fds to see in which fd an event occured
 		for (size_t i = 0; i < pollFds_.size(); ++i) {
-			
+
 			// Skip fds without event
 			if (!(pollFds_[i].revents))
 				continue;
-			
+
 			// Fd where an event occured
 			int	listeningFd = pollFds_[i].fd;
 			
-			// Client closes connection from server
+			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
 				closeClient(listeningFd);
+				delFdPoll(listeningFd);
+				if (clients_.count(listeningFd)) {
+					delete clients_[listeningFd];
+					clients_.erase(listeningFd);
+				}
+				i--;
 				continue;
 			}
 			
-			// Check if listeningFd is a server socket
+			// listeningFd is a server socket
 			if (socketIsPort_.count(listeningFd)) {
 				
 				// Accept client connection, leading to creating a socket for client
 				int	clientFd = acceptClient(listeningFd);
-				int	port = this->socketIsPort_[listeningFd];
-				std::cout << "New connection in port : " << port << std::endl;
-				std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
 
-				// Add client fd to poll
+				// Add client socket fd to poll
 				addFdPoll(clientFd);
+
+				// Create a Client object to get track of its request and our response
+				clients_[clientFd] = new Client(clientFd);
 			}
 			// listeningFd is a client socket
 			else {
-				if (pollFds_[i].revents & POLLIN) {
-					handleRequest(listeningFd);
-					pollFds_[i].events = POLLOUT;
-				}
-				// else if (pollFds_[i].revents & POLLOUT) {
-				// 	closeClient(listeningFd);
-				// }
+				Client		*client = clients_[listeningFd];
+				ClientState	clientState = client->getState();
+
+				if ((pollFds_[i].revents & POLLIN) && (clientState == READING))
+					handleRequest(client, pollFds_[i]);
+
+				if ((pollFds_[i].revents & POLLOUT) && (clientState == WRITING))
+					handleResponse(client, pollFds_[i]);
 			}
 		}
 	}
