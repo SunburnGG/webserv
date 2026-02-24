@@ -6,16 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/16 16:06:02 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/24 21:16:53 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Request.hpp"
 
-Request::Request() {
-}
-
-Request::~Request() {
+Request::Request() : method_(), uri_(), version_(), header_(), body_() {
 }
 
 Request::Request(std::string &request) {
@@ -23,33 +20,138 @@ Request::Request(std::string &request) {
 	if (request.empty())
 		throw Request::IsEmptyException();
 
-	this->method_ 		= getMethod(request);
-	this->path_			= getPath(request);
-	this->version_		= getVersion(request);
-	this->clientData_	= getClientData(request);
+	this->method_	= findMethod(request);
+	this->uri_		= findUri(request);
+	this->version_	= findVersion(request);
+	this->header_	= findHeader(request);
+	this->body_		= findBody(request);
+}
+
+Request::~Request() {
 }
 
 Request::Request(Request const &other) {
-
-	if (this != &other)
+	
+	if (this != &other) {
 		*this = other;
+	}
 }
 
 Request	&Request::operator=(Request const &other) {
-	
+
 	if (this != &other) {
 		this->method_ = other.method_;
-		this->path_ = other.path_;
-		this->version_ = other.path_;
-		this->clientData_ = other.clientData_;
+		this->uri_ = other.uri_;
+		this->version_ = other.version_;
+		this->header_ = other.header_;
+		this->body_ = other.body_;
 	}
 	return (*this);
 }
 
-void	Request::display() const {
+void	Request::display() {
 
-	std::cout << "Method      : " << this->method_ << std::endl;
-	std::cout << "Path        : " << this->path_ << std::endl;
-	std::cout << "Version     : " << this->version_ << std::endl;
-	std::cout << "Client data : " << this->clientData_ << std::endl;
+	std::cout << "Method : " << this->method_ << std::endl;
+	std::cout << "Uri : " << this->uri_ << std::endl;
+	std::cout << "Version : " << this->version_ << std::endl;
+	std::cout << "Header : ";
+	for (std::map<std::string, std::string>::iterator it = this->header_.begin(); it != this->header_.end(); ++it) {
+		std::cout << it->first << ": " << it->second << std::endl;
+	}
+	std::cout << "Body : " << this->body_ << std::endl;
+}
+
+std::string	Request::findMethod(std::string &request) {
+	
+	std::string	method;
+
+	size_t end = request.find(' ');
+	if (end == std::string::npos)
+		throw InvalidRequest();
+
+	method = request.substr(0, end);
+	if (method != "GET" && method != "POST" && method != "DELETE")
+		throw UnknownMethodException();
+	return (method);
+}
+
+std::string	Request::findUri(std::string &request) {
+
+	std::string	uri;
+
+	size_t start = request.find(' ');
+	if (start == std::string::npos)
+		throw InvalidRequest();
+
+	size_t end = request.find(' ', start + 1);
+	if (end == std::string::npos)
+		throw InvalidRequest();
+
+	uri = request.substr(start + 1, end - start - 1);
+	return (uri);
+}
+
+std::string	Request::findVersion(std::string &request) {
+
+	std::string	version;
+	
+	size_t start = request.find(' ');
+	if (start == std::string::npos)
+		throw InvalidRequest();
+
+	size_t mid = request.find(' ', start + 1);
+	if (mid == std::string::npos)
+		throw InvalidRequest();
+
+	size_t end = request.find("\r\n", mid + 1);
+	if (end == std::string::npos)
+		throw InvalidRequest();
+
+	version = request.substr(mid + 1, end - mid - 1);
+	return (version);
+}
+
+std::map<std::string, std::string>	Request::findHeader(std::string &request) {
+
+	std::map<std::string, std::string>	header;
+
+	size_t start = request.find("\r\n");
+	if (start == std::string::npos)
+		throw InvalidRequest();
+
+	size_t end = request.find("\r\n\r\n");
+	if (end == std::string::npos)
+		throw InvalidRequest();
+	
+	std::string			headerRaw = request.substr(start + 2, end - start - 2);
+	std::istringstream	headerStream(headerRaw);
+	std::string			headerLine;
+
+	// Looping through each line
+	while (std::getline(headerStream, headerLine)) {
+		// Remove '\r' at the end
+		if (!headerLine.empty() && headerLine[headerLine.size() - 1] == '\r')
+			// Only remove 1 at the back because getline removes '\n'
+			headerLine.erase(headerLine.size() - 1);
+		
+		size_t pos = headerLine.find(':');
+		if (pos != std::string::npos) {
+			std::string key = headerLine.substr(0, pos);
+			std::string value = headerLine.substr(pos + 2);
+			header[key] = value;
+		}
+	}
+	return (header);
+}
+
+std::string	Request::findBody(std::string &request) {
+
+	std::string	body;
+
+	size_t pos = request.find("\r\n\r\n");
+	if (pos == std::string::npos)
+		throw InvalidRequest();
+	
+	body = request.substr(pos + 4);
+	return (body);
 }

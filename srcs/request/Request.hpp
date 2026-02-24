@@ -6,28 +6,30 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/16 16:05:59 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/24 20:14:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef REQUEST_HPP
 # define REQUEST_HPP
 
+# include <map>
 # include <string>
+# include <sstream>
 # include <iostream>
 # include <exception>
 # include <fcntl.h>
-# include "RequestUtils.hpp"
 
 class	Request {
 
 	public:
+		Request();
 		Request(std::string	&request);
 		Request(Request const &other);
 		Request	&operator=(Request const &other);
 		~Request();
 
-		void	display() const;
+		void	display();
 
 		class	IsEmptyException : public std::exception {
 			public:
@@ -42,14 +44,26 @@ class	Request {
 					return ("Error: Request: Unknown method");
 				}
 		};
+
+		class	InvalidRequest : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: Request: Invalid request");
+				}
+		};		
 		
 	private:
-		Request();
+		std::string	findMethod(std::string &request);
+		std::string	findUri(std::string &request);
+		std::string	findVersion(std::string &request);
+		std::map<std::string, std::string>	findHeader(std::string &request);
+		std::string	findBody(std::string &request);
 
 		std::string	method_;
-		std::string	path_;
+		std::string	uri_;
 		std::string	version_;
-		std::string	clientData_;
+		std::map<std::string, std::string>	header_;
+		std::string	body_;
 
 };
 
