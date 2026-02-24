@@ -52,11 +52,11 @@ class LocationConfig
 
 		const std::string &getPath() const;
 		const std::string &getRoot() const;
-		const std::string &getRedirectTarget() const;
+		const std::string &getRedirectPath() const;
 		const std::string &getUploadPath() const;
 		
-		bool	isAutoindexEnabled() const;
-		bool	hasRedirect() const;
+		bool	isAutoIndexEnabled() const;
+		bool	isRedirectEnabled() const;
 		bool	isUploadEnabled() const;
 
 		int		getRedirectCode() const;

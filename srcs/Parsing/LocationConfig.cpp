@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/22 17:53:48 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/24 14:23:36 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,7 +73,7 @@ const std::string &LocationConfig::getRoot() const
     return (this->root_);
 }
 
-const std::string &LocationConfig::getRedirectTarget() const
+const std::string &LocationConfig::getRedirectPath() const
 {
     return (this->redirect_path_);
 }
@@ -83,12 +83,12 @@ const std::string &LocationConfig::getUploadPath() const
     return (this->upload_path_);
 }
 
-bool LocationConfig::isAutoindexEnabled() const
+bool LocationConfig::isAutoIndexEnabled() const
 {
     return (this->auto_index_);
 }
 
-bool LocationConfig::hasRedirect() const
+bool LocationConfig::isRedirectEnabled() const
 {
     return (this->redirect_enabled_);
 }
