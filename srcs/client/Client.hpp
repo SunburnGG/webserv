@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:05 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 17:30:58 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 00:49:49 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ class Client {
 		~Client();
 	
 		int const			&getFd(void)			const		{ return (this->clientFd_); };
-		int const			&getBytesSent(void)		const		{ return (this->bytesSent_); };
+		size_t const		&getBytesSent(void)		const		{ return (this->bytesSent_); };
 		std::string	const	&getRequestRaw(void)	const 		{ return (this->requestBuffer_); };
 		std::string	const	getResponse(void)		const		{ return (this->responseBuffer_); };
 		ClientState	const	&getState(void)			const		{ return (this->state_); };
@@ -67,7 +67,7 @@ class Client {
 		Client	&operator=(Client const &other);
 
 		int			clientFd_;
-		int			bytesSent_;
+		size_t		bytesSent_;
 		std::string	requestBuffer_;
 		std::string	responseBuffer_;
 		ClientState	state_;
