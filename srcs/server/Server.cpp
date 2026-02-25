@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 01:21:05 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 15:29:22 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(Config &config) : config_(config.getServerConfig()), portIsConfig_(), socketIsPort_(), pollFds_(), clients_() {
+Server::Server(Config &config, char **envp) : config_(config.getServerConfig()), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), envp_(envp) {
 	
 	// Fills portIsConfig map
 	for (size_t i = 0; i < this->config_.size(); ++i) {
@@ -181,6 +181,16 @@ void	Server::parseRequest(Client *client) {
 	client->setRequestParsed(parsedRequest);
 }
 
+bool	Server::isCGI(Client *client) {
+	
+	Request request = client->getRequestParsed();
+
+	std::cout << request.getCGI() << std::endl;
+	if (request.getCGI() == 1)
+		return (true);
+	return (false);
+}
+
 bool	Server::createResponse(Client *client) {
 	
 	Request		request = client->getRequestParsed();
@@ -267,12 +277,18 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	std::string	request = client->getRequestRaw();
 	if (isRequestComplete(request)) {
 		parseRequest(client);
-		if (!createResponse(client)) {
-			closeClient(clientFd);
-			delFdPoll(clientFd);
-			clients_.erase(clientFd);
-			std::cout << "Delete Client Fd : " << clientFd << std::endl;
-			return ;
+		if (isCGI(client)) {
+			std::cout << "IN CGI" << std::endl;
+			CGI::doCGI(client, envp_);
+		}
+		else {
+			if (!createResponse(client)) {
+				closeClient(clientFd);
+				delFdPoll(clientFd);
+				clients_.erase(clientFd);
+				std::cout << "Delete Client Fd : " << clientFd << std::endl;
+				return ;
+			}
 		}
 		client->setState(WRITING);
 		pollFd.events = POLLOUT;

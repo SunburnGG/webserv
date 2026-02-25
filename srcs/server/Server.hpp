@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 01:21:08 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 15:08:17 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include "../client/Client.hpp"
 # include "../request/Request.hpp"
 # include "../response/Response.hpp"
+# include "../CGI/CGI.hpp"
 # include <iostream>
 # include <exception>
 # include <map>
@@ -81,7 +82,7 @@ class Config {
 class Server
 {
 	public:
-		Server(Config &config);
+		Server(Config &config, char **envp);
 		~Server();
 
 		void	run();
@@ -119,42 +120,42 @@ class Server
 		class CloseFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: close failed");
+					return ("Error: Failed to close");
 				}
 		};
 
 		class FcntlFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: fcntl failed");
+					return ("Error: Failed to fcntl");
 				}
 		};
 
 		class SetSockOptFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: setsockopt failed");
+					return ("Error: Failed to setsockopt");
 				}
 		};
 
 		class PollFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: poll failed");
+					return ("Error: Failed to poll");
 				}
 		};		
 
 		class AcceptFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: accept failed");
+					return ("Error: Failed to accept");
 				}
 		};	
 
 		class SendFailure : public std::exception {
 			public:
 				virtual const char	*what() const throw() {
-					return ("Error: send failed");
+					return ("Error: Failed to send");
 				}
 		};	
 
@@ -174,12 +175,14 @@ class Server
 
 		void	handleResponse(Client *client);
 		bool	createResponse(Client *client);
+		bool	isCGI(Client *client);
 
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 		std::vector<pollfd>							pollFds_;
 		std::map<int, Client *>						clients_;		// key=clientFd, value=clientRequestData
+		char**										envp_;
 };
 
 #endif

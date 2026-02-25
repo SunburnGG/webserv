@@ -6,17 +6,19 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 00:20:19 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/18 11:38:34 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 14:54:58 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-int	main(void) {
+int	main(int ac, char *av[], char *envp[]) {
 
+	(void)ac;
+	(void)av;
 	try {
 		Config	config;
-		Server	server(config);
+		Server	server(config, envp);
 
 		std::map<int, std::vector<ServerConfig *> >	serverPortIsConfig = server.getPortIsConfig();
 		std::map<int, int>							serverSocketIsPort = server.getSocketIsPort();
