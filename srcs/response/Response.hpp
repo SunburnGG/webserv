@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 01:17:41 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 14:18:24 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,12 +27,14 @@ class Response {
 		Response(Request &request);
 		~Response();
 
+		std::string	static	readFile(std::string path);
+
 		std::string	const &getResponse(void) const	{ return (this->response_); };
 
 	private:
 		bool		allowedMethod(std::string const &method);
 		std::string	getContentType(std::string path);
-		std::string	readFile(std::string path);
+		// std::string	readFile(std::string path);
 		std::string	getStatusMsg(int &statusCode);
 		std::string	buildResponse(std::string version, int statusCode, std::string contentType, std::string body);
 
