@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 23:42:47 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 14:46:11 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,7 @@ class	Request {
 		std::string const	&getMethod(void)	const { return (this->method_); };
 		std::string const	&getUri(void)		const { return (this->uri_); };
 		std::string const	&getVersion(void)	const { return (this->version_); };
+		bool		const	&getCGI(void)		const { return (this->cgi_); };
 
 		class	IsEmptyException : public std::exception {
 			public:
@@ -62,12 +63,14 @@ class	Request {
 		std::string	findVersion(std::string &request);
 		std::map<std::string, std::string>	findHeader(std::string &request);
 		std::string	findBody(std::string &request);
+		bool		findCGI(std::string &request);
 
 		std::string	method_;
 		std::string	uri_;
 		std::string	version_;
 		std::map<std::string, std::string>	header_;
 		std::string	body_;
+		bool		cgi_;
 
 };
 

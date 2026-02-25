@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 23:44:21 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 15:23:35 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Request.hpp"
 
-Request::Request() : method_(), uri_(), version_(), header_(), body_() {
+Request::Request() : method_(), uri_(), version_(), header_(), body_(), cgi_() {
 }
 
 Request::Request(std::string &request) {
@@ -25,6 +25,7 @@ Request::Request(std::string &request) {
 	this->version_	= findVersion(request);
 	this->header_	= findHeader(request);
 	this->body_		= findBody(request);
+	this->cgi_		= findCGI(request);
 }
 
 Request::~Request() {
@@ -59,6 +60,7 @@ void	Request::display() {
 		std::cout << it->first << ": " << it->second << std::endl;
 	}
 	std::cout << "Body : " << this->body_ << std::endl;
+	std::cout << "CGI : " << this->cgi_ << std::endl;
 }
 
 std::string	Request::findMethod(std::string &request) {
@@ -154,4 +156,12 @@ std::string	Request::findBody(std::string &request) {
 	
 	body = request.substr(pos + 4);
 	return (body);
+}
+
+bool	Request::findCGI(std::string &request) {
+	
+	size_t	pos = request.find(".py");
+	if (pos != std::string::npos)
+		return (true);
+	return (false);
 }
