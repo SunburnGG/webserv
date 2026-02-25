@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Test DELETE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Test DELETE</h1>
+</header>
+
+<div class="container">
+
+    <button class="back-btn" onclick="location.href='index.html'">⬅ Retour</button>
+
+    <input type="number" id="userId" placeholder="ID utilisateur">
+    <button onclick="deleteUser()">Supprimer</button>
+
+    <pre id="result"></pre>
+
+</div>
+
+<script>
+function deleteUser() {
+    const id = document.getElementById('userId').value;
+
+    fetch(`http://localhost:4321/api/users/${id}`, {
+        method: 'DELETE'
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    })
+    .catch(error => console.error('Erreur:', error));
+}
+</script>
+
+</body>
+</html>

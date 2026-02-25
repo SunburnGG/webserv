@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>Webserv Test - Home</title>
+    <title>API Tester</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>🚀 Bienvenue sur mon Webserv</h1>
-    <p>Si tu vois cette page, ton serveur fonctionne !</p>
 
-    <ul>
-        <li><a href="/form_get.html">Test Form GET</a></li>
-        <li><a href="/form_post.html">Test Form POST</a></li>
-        <li><a href="/upload.html">Test Upload</a></li>
-        <li><a href="/styled.html">Test CSS</a></li>
-        <li><a href="/script.html">Test JavaScript</a></li>
-    </ul>
+<header>
+    <h1>API Tester</h1>
+</header>
+
+<div class="container">
+    <h2>Choisir une méthode</h2>
+    <div class="nav-buttons">
+        <button onclick="location.href='get.html'">Tester GET</button>
+        <button onclick="location.href='post.html'">Tester POST</button>
+        <button onclick="location.href='delete.html'">Tester DELETE</button>
+    </div>
+</div>
+
 </body>
 </html>
