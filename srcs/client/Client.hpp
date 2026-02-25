@@ -6,12 +6,15 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:05 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 00:49:49 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 15:17:38 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <string>
-#include "../request/Request.hpp"
+#ifndef CLIENT_HPP
+# define CLIENT_HPP
+
+# include <string>
+# include "../request/Request.hpp"
 
 // class	Request;
 
@@ -73,3 +76,5 @@ class Client {
 		ClientState	state_;
 		Request		requestParsed_;
 };
+
+#endif
