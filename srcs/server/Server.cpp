@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 18:59:27 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 01:21:05 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,10 +144,10 @@ void	Server::closeClient(int const &clientFd) {
 	std::cout << "Closed socket fd : " << clientFd << std::endl;
 }
 
-void	Server::handleResponse(Client *client, pollfd &pollFd) {
+void	Server::handleResponse(Client *client) {
 	
-	int	clientFd		= client->getFd();
-	int	clientBytesSent = client->getBytesSent();
+	int		clientFd		= client->getFd();
+	size_t	clientBytesSent = client->getBytesSent();
 
 	// Sending response to client
 	int	bytes_sent = send(client->getFd(), client->getResponse().c_str() + client->getBytesSent(), client->getResponse().size() - client->getBytesSent(), 0);
@@ -168,6 +168,7 @@ void	Server::handleResponse(Client *client, pollfd &pollFd) {
 		delFdPoll(clientFd);
 		delete clients_[clientFd];
 		clients_.erase(clientFd);
+		std::cout << "Delete Client Fd : " << clientFd << std::endl;
 	}
 }
 
@@ -180,8 +181,16 @@ void	Server::parseRequest(Client *client) {
 	client->setRequestParsed(parsedRequest);
 }
 
-void	Server::createResponse(Client *client) {
-	client->setResponse("Received your request");
+bool	Server::createResponse(Client *client) {
+	
+	Request		request = client->getRequestParsed();
+	Response	response(request);
+
+	if (response.getResponse().empty())
+		return (false);
+	client->setResponse(response.getResponse());
+	std::cout << "Response : " << response.getResponse() << std::endl;
+	return (true);
 }
 
 bool	Server::isRequestComplete(std::string &request) {
@@ -258,7 +267,13 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	std::string	request = client->getRequestRaw();
 	if (isRequestComplete(request)) {
 		parseRequest(client);
-		createResponse(client);
+		if (!createResponse(client)) {
+			closeClient(clientFd);
+			delFdPoll(clientFd);
+			clients_.erase(clientFd);
+			std::cout << "Delete Client Fd : " << clientFd << std::endl;
+			return ;
+		}
 		client->setState(WRITING);
 		pollFd.events = POLLOUT;
 	}
@@ -317,7 +332,7 @@ void	Server::run() {
 					handleRequest(client, pollFds_[i]);
 
 				if ((pollFds_[i].revents & POLLOUT) && (clientState == WRITING))
-					handleResponse(client, pollFds_[i]);
+					handleResponse(client);
 			}
 		}
 	}

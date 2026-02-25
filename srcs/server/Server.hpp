@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 17:01:26 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/25 01:21:08 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 # include "../client/Client.hpp"
 # include "../request/Request.hpp"
+# include "../response/Response.hpp"
 # include <iostream>
 # include <exception>
 # include <map>
@@ -171,8 +172,8 @@ class Server
 		bool	isRequestComplete(std::string &request);
 		void	parseRequest(Client *client);
 
-		void	handleResponse(Client *client, pollfd &pollFd);
-		void	createResponse(Client *client);
+		void	handleResponse(Client *client);
+		bool	createResponse(Client *client);
 
 		std::vector<ServerConfig>					config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
