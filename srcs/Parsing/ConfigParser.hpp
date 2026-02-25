@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 11:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/22 18:06:37 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/25 14:55:28 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,19 @@ class ConfigParser
 		const std::vector<std::string> &getTokens(void) const;
 		const std::vector<ServerConfig> &getServer() const;
         
-		// const Server *findServer(int port, std::string const &host) const;
+
 		
 		void printServers() const;
+
+
+		ServerConfig *findServer(int port)
+		{
+			for (size_t i = 0; i < servers_.size(); ++i)
+			{
+				if (servers_[i].listenOn(port))
+					return (&servers_[i]);
+			}
+			// return (NULL);
+			throw std::runtime_error("No matching server found in config file");
+		}
 };

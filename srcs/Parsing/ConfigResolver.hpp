@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:06:12 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/24 18:12:35 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/25 13:39:37 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 
 struct ResolvedConfig
 {
+    ResolvedConfig();
     std::string path_;
     std::string root_;
     std::string redirect_path_;
@@ -44,5 +45,6 @@ class ConfigResolver
     public:
     
         static  ResolvedConfig resolve(ServerConfig const &server, LocationConfig const *location);
-        static  const void print(ResolvedConfig const &config);
+        static  void print(ResolvedConfig const &config);
 };
+

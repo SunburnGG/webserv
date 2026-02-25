@@ -86,6 +86,5 @@ class LocationConfig
 
 		void	print() const;
 
-		// void print(std::ostream& os, int indent = 0) const;
 };
 

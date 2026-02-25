@@ -6,11 +6,12 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 12:41:57 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/22 18:07:29 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/25 16:07:22 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ConfigParser.hpp"
+
+#include "ConfigResolver.hpp"
 
 int main(int argc, char *argv[])
 {
@@ -20,7 +21,16 @@ int main(int argc, char *argv[])
     try
     {
         ConfigParser config(argv[1]);
-        config.printServers();
+        // config.printServers();
+
+        const ServerConfig *server = config.findServer(8080);
+        const LocationConfig *location = server->findLocation("/images");
+        ResolvedConfig newconfig = ConfigResolver::resolve(*server, location);
+
+        
+        ConfigResolver::print(newconfig);
+        
+        
     }
     catch (std::exception &e)
     {
@@ -29,3 +39,4 @@ int main(int argc, char *argv[])
     }
     return (0);
 }
+     

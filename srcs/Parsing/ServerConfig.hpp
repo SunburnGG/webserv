@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 15:09:38 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/25 13:40:06 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,4 +58,6 @@ class ServerConfig
 		bool 	listenOn(int port) const;
 
 		void	print() const;
+
+		
 };

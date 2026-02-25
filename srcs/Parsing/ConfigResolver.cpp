@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/24 18:12:26 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/25 13:07:46 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,11 +26,13 @@ ConfigResolver::~ConfigResolver()
 
 ConfigResolver::ConfigResolver(ConfigResolver const &other)
 {
+    (void)other;
     return ;
 }
 
 ConfigResolver &ConfigResolver::operator=(ConfigResolver const &other)
 {
+    (void)other;
     return (*this);
 }
 
@@ -79,13 +81,11 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
         result.upload_enabled_ = false;
         
     if (location)
+    {
         result.methods_ = location->getMethods();
-
-    if (location)
         result.path_ = location->getPath();
-    
-    if (location)
         result.CGI_ = location->getCgi();
+    }
 
     result.ports_ = server.getPorts();
     result.error_page_ = server.getErrorPage();
@@ -93,7 +93,7 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
     return (result);
 }
 
-const void ConfigResolver::print(ResolvedConfig const &config)
+void ConfigResolver::print(ResolvedConfig const &config)
 {
     std::cout << "Config:" << std::endl;
 

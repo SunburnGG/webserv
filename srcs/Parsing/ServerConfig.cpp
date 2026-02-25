@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:23:32 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/24 16:40:53 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/25 16:09:57 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,11 +132,6 @@ void    ServerConfig::addErrorPage(const std::string &code, const std::string& p
     error_page_[n] = path;
 }
 
-// void	ServerConfig::setErrorPage(std::map<int, std::string> const &error_page)
-// {
-//     this->error_page_ = error_page;
-// }
-
 void    ServerConfig::addIndexFiles(std::string const &index_file)
 {
     this->index_files_.push_back(index_file);
@@ -209,3 +204,4 @@ void ServerConfig::print() const
         locations_[i].print();
     }
 }
+
