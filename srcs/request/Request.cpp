@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 21:16:53 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/24 23:44:21 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,8 +70,8 @@ std::string	Request::findMethod(std::string &request) {
 		throw InvalidRequest();
 
 	method = request.substr(0, end);
-	if (method != "GET" && method != "POST" && method != "DELETE")
-		throw UnknownMethodException();
+	// if (method != "GET" && method != "POST" && method != "DELETE")
+	// 	throw UnknownMethodException();
 	return (method);
 }
 
