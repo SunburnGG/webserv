@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 14:18:24 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 15:11:17 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 # define RESPONSE_HPP
 
 # include "../request/Request.hpp"
+# include "../Parsing/ConfigResolver.hpp"
+# include <vector>
 # include <unistd.h>
 # include <fcntl.h>
 # include <sys/syscall.h>
@@ -24,7 +26,7 @@
 class Response {
 
 	public:
-		Response(Request &request);
+		Response(Request &request, ResolvedConfig &config);
 		~Response();
 
 		std::string	static	readFile(std::string path);
@@ -32,7 +34,7 @@ class Response {
 		std::string	const &getResponse(void) const	{ return (this->response_); };
 
 	private:
-		bool		allowedMethod(std::string const &method);
+		bool		allowedMethod(std::string const &method, std::vector<std::string> &configMethod);
 		std::string	getContentType(std::string path);
 		// std::string	readFile(std::string path);
 		std::string	getStatusMsg(int &statusCode);

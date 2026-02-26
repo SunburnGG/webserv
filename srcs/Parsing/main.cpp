@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 12:41:57 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/26 14:21:50 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 14:55:24 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,9 +23,9 @@ int main(int argc, char *argv[])
         ConfigParser config(argv[1]);
         // config.printServers();
 
-        // const ServerConfig *server = config.findServer(8080);
-        // const LocationConfig *location = server->findLocation("/images");
-        // ResolvedConfig newconfig = ConfigResolver::resolve(*server, location);
+        const ServerConfig *server = config.findServer(8080);
+        const LocationConfig *location = server->findLocation("/images");
+        ResolvedConfig newconfig = ConfigResolver::resolve(*server, location);
 
         
         // ConfigResolver::print(newconfig);

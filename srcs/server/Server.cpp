@@ -6,23 +6,24 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 14:30:19 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 15:47:24 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(std::vector<ServerConfig> const &config, char **envp) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), envp_(envp) {
+Server::Server(ConfigParser const &config, char **envp) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), envp_(envp) {
 	
 	// Fills portIsConfig map
-	for (size_t i = 0; i < this->config_.size(); ++i) {
+	std::vector<ServerConfig> serverBlocks = config.getServer();
+	for (size_t i = 0; i < serverBlocks.size(); ++i) {
 		
 		// std::vector<int>	listenedPorts = this->config_[i].getListen();
-		std::vector<int>	listenedPorts = this->config_[i].getPorts();
+		std::vector<int>	listenedPorts = serverBlocks[i].getPorts();
 		for (std::vector<int>::iterator it = listenedPorts.begin(); it != listenedPorts.end(); ++it) {
 			
 			int	port = *it;
-			this->portIsConfig_[port].push_back(&this->config_[i]);
+			this->portIsConfig_[port].push_back(&serverBlocks[i]);
 		}
 	}
 
@@ -193,8 +194,17 @@ bool	Server::isCGI(Client *client) {
 
 bool	Server::createResponse(Client *client) {
 	
-	Request		request = client->getRequestParsed();
-	Response	response(request);
+	Request			request = client->getRequestParsed();
+
+	ServerConfig	const *serverBlock = config_.findServer(client->getPort());
+	LocationConfig	const *location = serverBlock->findLocation(request.getUri());
+	// location->print();
+	// if (!location)
+		
+	ResolvedConfig	resolvedConfig = ConfigResolver::resolve(*serverBlock, location);
+	ConfigResolver::print(resolvedConfig);
+
+	Response		response(request, resolvedConfig);
 
 	if (response.getResponse().empty())
 		return (false);
@@ -337,7 +347,7 @@ void	Server::run() {
 				addFdPoll(clientFd);
 
 				// Create a Client object to get track of its request and our response
-				clients_[clientFd] = new Client(clientFd);
+				clients_[clientFd] = new Client(clientFd, socketIsPort_[listeningFd]);
 			}
 			// listeningFd is a client socket
 			else {

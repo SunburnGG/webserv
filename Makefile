@@ -6,7 +6,7 @@
 #    By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/02/16 14:21:41 by dkittaya          #+#    #+#              #
-#    Updated: 2026/02/26 14:14:51 by dkittaya         ###   ########.fr        #
+#    Updated: 2026/02/26 14:36:05 by dkittaya         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -21,15 +21,15 @@ CLEAN		=	rm -f
 SRCS_PATH	=	srcs/
 
 SRCS		=	$(SRCS_PATH)main.cpp					\
-				$(SRCS_PATH)CGI/CGI.cpp \
-				$(SRCS_PATH)client/Client.cpp \
-				$(SRCS_PATH)Parsing/ConfigParser.cpp \
-				$(SRCS_PATH)Parsing/ConfigResolver.cpp \
-				$(SRCS_PATH)Parsing/LocationConfig.cpp \
-				$(SRCS_PATH)Parsing/ServerConfig.cpp \
-				$(SRCS_PATH)request/Request.cpp \
-				$(SRCS_PATH)response/Response.cpp \
-				$(SRCS_PATH)server/Server.cpp \
+				$(SRCS_PATH)CGI/CGI.cpp					\
+				$(SRCS_PATH)client/Client.cpp			\
+				$(SRCS_PATH)Parsing/ConfigParser.cpp	\
+				$(SRCS_PATH)Parsing/ConfigResolver.cpp	\
+				$(SRCS_PATH)Parsing/LocationConfig.cpp	\
+				$(SRCS_PATH)Parsing/ServerConfig.cpp	\
+				$(SRCS_PATH)request/Request.cpp			\
+				$(SRCS_PATH)response/Response.cpp		\
+				$(SRCS_PATH)server/Server.cpp			\
 
 OBJS		=	$(SRCS:.cpp=.o)
 

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 14:10:49 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 14:31:24 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 16:18:18 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 
 int	main(int ac, char *av[], char *envp[]) {
 
+	
 	if (ac != 2) {
 		std::cout << "Usage: ./webserv <config>" << std::endl;
 		return (1);
@@ -21,7 +22,7 @@ int	main(int ac, char *av[], char *envp[]) {
 	
 	try {
 		ConfigParser	config(av[1]);
-		Server			server(config.getServer(), envp);
+		Server			server(config, envp);
 
 		server.run();
 

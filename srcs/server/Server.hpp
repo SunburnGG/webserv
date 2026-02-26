@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 14:29:57 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 15:02:57 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,7 +86,7 @@
 class Server
 {
 	public:
-		Server(std::vector<ServerConfig> const &config, char **envp);
+		Server(ConfigParser const &config, char **envp);
 		~Server();
 
 		void	run();
@@ -181,7 +181,7 @@ class Server
 		bool	createResponse(Client *client);
 		bool	isCGI(Client *client);
 
-		std::vector<ServerConfig>					config_;		// 1 node per server block
+		ConfigParser								config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 		std::vector<pollfd>							pollFds_;

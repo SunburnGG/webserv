@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 16:09:01 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/24 17:01:52 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 15:27:41 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@
 // 	return (this->clientFd_);
 // }
 
-Client::Client(int fd) : clientFd_(fd), bytesSent_(0), requestBuffer_(), responseBuffer_(), state_(READING) {
+Client::Client(int fd, int port) : clientFd_(fd), port_(port), bytesSent_(0), requestBuffer_(), responseBuffer_(), state_(READING) {
 }
 
 Client::~Client() {
