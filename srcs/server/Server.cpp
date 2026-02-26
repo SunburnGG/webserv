@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 15:29:22 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 12:31:45 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -185,8 +185,7 @@ bool	Server::isCGI(Client *client) {
 	
 	Request request = client->getRequestParsed();
 
-	std::cout << request.getCGI() << std::endl;
-	if (request.getCGI() == 1)
+	if (request.getCGI())
 		return (true);
 	return (false);
 }

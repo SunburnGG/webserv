@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:34 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 15:11:41 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 13:06:57 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include <sys/types.h>
 # include <sys/wait.h>
 # include <unistd.h>
+# include <string.h>
 # include <exception>
 
 class CGI {

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 14:46:11 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 13:49:56 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,7 @@ class	Request {
 		std::string const	&getMethod(void)	const { return (this->method_); };
 		std::string const	&getUri(void)		const { return (this->uri_); };
 		std::string const	&getVersion(void)	const { return (this->version_); };
+		std::string const 	&getBody(void)		const { return (this->body_); };
 		bool		const	&getCGI(void)		const { return (this->cgi_); };
 
 		class	IsEmptyException : public std::exception {

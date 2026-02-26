@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 15:23:35 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 12:22:26 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ Request	&Request::operator=(Request const &other) {
 		this->version_ = other.version_;
 		this->header_ = other.header_;
 		this->body_ = other.body_;
+		this->cgi_ = other.cgi_;
 	}
 	return (*this);
 }
