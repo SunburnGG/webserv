@@ -6,13 +6,13 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:23:32 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/25 16:09:57 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/26 17:01:04 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ServerConfig.hpp"
 
-ServerConfig::ServerConfig() : max_size_body_(0)
+ServerConfig::ServerConfig() : max_size_body_(1000000)
 {
     return ;
 }

@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/22 18:06:47 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/26 17:24:07 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,6 +151,8 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     if (directive == "root")
     {
         location.setRoot(collectToken());
+        if (location.getRoot()[0] != '.')
+            throw std::runtime_error("Missing '.' in path in location block");
         expect(";");
     }
     else if (directive == "autoindex")
@@ -186,18 +188,24 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     else if (directive == "upload_path")
     {
         location.setUploadPath(collectToken());
+        if (location.getUploadPath()[0] != '.')
+            throw std::runtime_error("Missing '.' in upload path in location block");
         expect(";");
     }
     else if (directive == "return")
     {
         location.setRedirectCode(collectToken());
         location.setRedirectPath(collectToken());
+        if (location.getRedirectPath()[0] != '.')
+            throw std::runtime_error("Missing '.' in redirect path in location block");
         expect(";");
     }
     else if (directive == "cgi_pass")
     {
         std::string extension = collectToken();
         std::string path = collectToken();
+        if (path[0] != '.')
+            throw std::runtime_error("Missing '.' in cgi path in location block");
         location.addCGI(extension, path);
         expect(";");
     }
@@ -243,6 +251,8 @@ ServerConfig ConfigParser::parse_server()
         else if (directive == "root")
         {
             server.setRoot(collectToken());
+            if (server.getRoot()[0] != '.')
+                throw std::runtime_error("Missing '.' in root path in server block");
             expect(";");
         }
         else if (directive == "index")
@@ -259,6 +269,8 @@ ServerConfig ConfigParser::parse_server()
         {
             std::string code = collectToken();
             std::string path = collectToken();
+            if (path[0] != '.')
+                throw std::runtime_error("Missing '.' in error_page path in server block");
             server.addErrorPage(code, path);
             expect(";");
         }

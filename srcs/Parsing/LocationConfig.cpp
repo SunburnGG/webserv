@@ -6,13 +6,13 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/24 14:23:36 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/26 17:01:16 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "LocationConfig.hpp"
 
-LocationConfig::LocationConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_(0)
+LocationConfig::LocationConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_(1000000)
 {
     return ;
 }
