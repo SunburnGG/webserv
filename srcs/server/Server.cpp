@@ -6,18 +6,19 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 12:31:45 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 14:30:19 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(Config &config, char **envp) : config_(config.getServerConfig()), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), envp_(envp) {
+Server::Server(std::vector<ServerConfig> const &config, char **envp) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), envp_(envp) {
 	
 	// Fills portIsConfig map
 	for (size_t i = 0; i < this->config_.size(); ++i) {
 		
-		std::vector<int>	listenedPorts = this->config_[i].getListen();
+		// std::vector<int>	listenedPorts = this->config_[i].getListen();
+		std::vector<int>	listenedPorts = this->config_[i].getPorts();
 		for (std::vector<int>::iterator it = listenedPorts.begin(); it != listenedPorts.end(); ++it) {
 			
 			int	port = *it;

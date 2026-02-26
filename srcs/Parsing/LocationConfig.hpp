@@ -10,14 +10,17 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include <map>
-#include <string>
-#include <vector>
-#include <algorithm>
-#include <fstream>
-#include <iostream>
-#include <sstream>
-#include <vector>
+#ifndef LOCATIONCONFIG_HPP
+# define LOCATIONCONFIG_HPP
+
+# include <map>
+# include <string>
+# include <vector>
+# include <algorithm>
+# include <fstream>
+# include <iostream>
+# include <sstream>
+# include <vector>
 
 
 class LocationConfig 
@@ -88,3 +91,4 @@ class LocationConfig
 
 };
 
+#endif

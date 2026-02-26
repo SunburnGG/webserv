@@ -3,14 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 13:40:06 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/26 14:18:31 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "LocationConfig.hpp"
+#ifndef SERVERCONFIG_HPP
+# define SERVERCONFIG_HPP
+
+# include "LocationConfig.hpp"
 
 class ServerConfig
 {
@@ -61,3 +64,5 @@ class ServerConfig
 
 		
 };
+
+#endif

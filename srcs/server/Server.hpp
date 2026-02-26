@@ -6,13 +6,17 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/25 15:08:17 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/26 14:29:57 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef SERVER_HPP
 # define SERVER_HPP
 
+# include "../Parsing/ConfigParser.hpp"
+# include "../Parsing/ConfigResolver.hpp"
+# include "../Parsing/LocationConfig.hpp"
+# include "../Parsing/ServerConfig.hpp"
 # include "../client/Client.hpp"
 # include "../request/Request.hpp"
 # include "../response/Response.hpp"
@@ -36,53 +40,53 @@
 # define MAX_REQUEST_SIZE 4096
 
 // ServerConfig sert juste de stockage pour la data
-class ServerConfig {
+// class ServerConfig {
 
-	public:
-		ServerConfig(std::vector<int> &listen) { this->listen_ = listen; };
-		ServerConfig(ServerConfig const &other) { if (this != &other){*this = other;} };
-		ServerConfig	&operator=(ServerConfig const &other) { if (this != &other){this->listen_ = other.listen_;} return(*this); };
-		~ServerConfig() {};
+// 	public:
+// 		ServerConfig(std::vector<int> &listen) { this->listen_ = listen; };
+// 		ServerConfig(ServerConfig const &other) { if (this != &other){*this = other;} };
+// 		ServerConfig	&operator=(ServerConfig const &other) { if (this != &other){this->listen_ = other.listen_;} return(*this); };
+// 		~ServerConfig() {};
 
-		std::vector<int> const	&getListen() const { return(this->listen_); };
-		void					setListen(std::vector<int> &listen) { this->listen_ = listen; };
+// 		std::vector<int> const	&getListen() const { return(this->listen_); };
+// 		void					setListen(std::vector<int> &listen) { this->listen_ = listen; };
 
-	private:
-		ServerConfig();
+// 	private:
+// 		ServerConfig();
 
-		std::vector<int> listen_;
-		// std::string server_name_;
-		// std::string root_;
-		// size_t max_size_;
-		// std::vector<Location> locations_;
-		// std::map<int, std::string> error_pages_;
-};
+// 		std::vector<int> listen_;
+// 		// std::string server_name_;
+// 		// std::string root_;
+// 		// size_t max_size_;
+// 		// std::vector<Location> locations_;
+// 		// std::map<int, std::string> error_pages_;
+// };
 
-// Config va faire le parsing pour creer un objet ServerConfig par "server bloc"
-class Config {
+// // Config va faire le parsing pour creer un objet ServerConfig par "server bloc"
+// class Config {
 	
-	public:
-		Config();
-		Config(std::string &path);
-		Config(Config const &other);
-		Config	&operator=(Config const &other);
-		~Config();
+// 	public:
+// 		Config();
+// 		Config(std::string &path);
+// 		Config(Config const &other);
+// 		Config	&operator=(Config const &other);
+// 		~Config();
 
-		std::vector<ServerConfig> const	&getServerConfig() const { return(this->serverConfig_); };
+// 		std::vector<ServerConfig> const	&getServerConfig() const { return(this->serverConfig_); };
 	
-		// const std::vector<ServerConfig> &getServer() const;
+// 		// const std::vector<ServerConfig> &getServer() const;
 	
-	private:
+// 	private:
 
-		std::vector<ServerConfig>	serverConfig_;
+// 		std::vector<ServerConfig>	serverConfig_;
 		
-};
+// };
 
 // Server va creer les sockets, bind, listen, accept...
 class Server
 {
 	public:
-		Server(Config &config, char **envp);
+		Server(std::vector<ServerConfig> const &config, char **envp);
 		~Server();
 
 		void	run();

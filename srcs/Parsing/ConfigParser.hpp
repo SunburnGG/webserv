@@ -3,14 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 11:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/25 14:55:28 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/26 14:16:34 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ServerConfig.hpp"
+#ifndef CONFIGPARSER_HPP
+# define CONFIGPARSER_HPP
+
+# include "ServerConfig.hpp"
 
 class ConfigParser
 {
@@ -62,3 +65,5 @@ class ConfigParser
 			throw std::runtime_error("No matching server found in config file");
 		}
 };
+
+#endif

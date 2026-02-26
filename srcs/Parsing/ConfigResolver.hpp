@@ -3,14 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigResolver.hpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:06:12 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/25 13:39:37 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/26 14:17:41 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "ConfigParser.hpp"
+#ifndef CONFIGRESOLVER_HPP
+# define CONFIGRESOLVER_HPP
+
+# include "ConfigParser.hpp"
 
 struct ResolvedConfig
 {
@@ -48,3 +51,4 @@ class ConfigResolver
         static  void print(ResolvedConfig const &config);
 };
 
+#endif

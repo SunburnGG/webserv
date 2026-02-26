@@ -9,11 +9,16 @@ from pathlib import Path
 form = cgi.FieldStorage()
 
 # Récupérer les données du formulaire
-filename = form.getvalue("filename")
-content = form.getvalue("content")
+# filename = form.getvalue("filename")
+# content = form.getvalue("content")
+
+filename = form["filename"].value
+content = form["content"].value
+print(filename)
+print(content)
 
 # Chemin où le fichier sera créé
-directory = "./www/main/cgi-bin/uploads/"
+directory = "../../www/main/cgi-bin/uploads/"
 filepath = os.path.join(directory, filename)
 
 file = Path(filepath)
