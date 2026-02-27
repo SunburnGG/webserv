@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 15:11:17 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 13:39:54 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,9 +36,10 @@ class Response {
 	private:
 		bool		allowedMethod(std::string const &method, std::vector<std::string> &configMethod);
 		std::string	getContentType(std::string path);
-		// std::string	readFile(std::string path);
 		std::string	getStatusMsg(int &statusCode);
 		std::string	buildResponse(std::string version, int statusCode, std::string contentType, std::string body);
+		std::string	buildResponse(std::string version, int statusCode, std::string redirectPath);
+		void		handleDefault(std::string &version, ResolvedConfig &config);
 
 		std::string	response_;
 		

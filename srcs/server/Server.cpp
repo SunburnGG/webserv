@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 15:47:24 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 11:30:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -196,14 +196,12 @@ bool	Server::createResponse(Client *client) {
 	
 	Request			request = client->getRequestParsed();
 
+	// Find correct server block
 	ServerConfig	const *serverBlock = config_.findServer(client->getPort());
 	LocationConfig	const *location = serverBlock->findLocation(request.getUri());
-	// location->print();
-	// if (!location)
-		
 	ResolvedConfig	resolvedConfig = ConfigResolver::resolve(*serverBlock, location);
-	ConfigResolver::print(resolvedConfig);
 
+	// Build response
 	Response		response(request, resolvedConfig);
 
 	if (response.getResponse().empty())

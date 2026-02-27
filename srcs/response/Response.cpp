@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 16:03:36 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 13:40:41 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,38 +14,63 @@
 
 Response::Response(Request &request, ResolvedConfig &config) {
 	
-	
+	ConfigResolver::print(config);
+	struct stat stats;
+
 	std::string	version = request.getVersion();
+
 	// Not Allowed Method
 	if (!allowedMethod(request.getMethod(), config.methods_)) {
-		this->response_ = buildResponse(version, 405, "text/html", readFile("./www/index/error_405.html"));
+		// Check if there is an error custom page and if it exists, else give default error page
+		if (config.error_page_.count(405) && stat(config.error_page_[405].c_str(), &stats) != -1)
+			this->response_ = buildResponse(version, 405, "text/html", readFile(config.error_page_[405]));
+		else
+			this->response_ = buildResponse(version, 405, "text/html", readFile("./www/errors/405_default.html"));
 		return ;
 	}
 
+	// Default page
 	std::string uri = request.getUri();
 	if (uri == "/") {
-		std::string path1 = config.root_ + config.index_files_[0];
-		this->response_ = buildResponse(version, 200, "text/html", readFile(path1));
+		handleDefault(version, config);
 		return ;
 	}
-	std::string	path = config.root_ + request.getUri();
-	struct stat stats;
+
+	// Redirection
+	if (config.redirect_enabled_) {
+		this->response_ = buildResponse(version, 301, config.redirect_path_);
+		return ;
+	}
+
+	std::string	path = config.root_ + uri;
 	// Not Found
 	if (stat(path.c_str(), &stats) == -1) {
-		this->response_ = buildResponse(version, 404, "text/html", readFile("./www/index/error_404.html"));
+		// Check if there is an error custom page and if it exists, else give default error page
+		if (config.error_page_.count(404) && stat(config.error_page_[404].c_str(), &stats) != -1)
+			this->response_ = buildResponse(version, 404, "text/html", readFile(config.error_page_[404]));
+		else	
+			this->response_ = buildResponse(version, 404, "text/html", readFile("./www/errors/404_default.html"));
 		return ;
 	}
 	
 	// Exists but cannot read
 	if (access(path.c_str(), R_OK) == -1) {
-		this->response_ = buildResponse(version, 403, "text/html", readFile("./www/index/error_403.html"));
+		// Check if there is an error custom page and if it exists, else give default error page
+		if (config.error_page_.count(403) && stat(config.error_page_[403].c_str(), &stats) != -1)
+			this->response_ = buildResponse(version, 403, "text/html", readFile(config.error_page_[403]));
+		else
+			this->response_ = buildResponse(version, 403, "text/html", readFile("./www/errors/403_default.html"));
 		return ;
 	}
 
 	// Server error
 	std::string body = readFile(path);
 	if (body.empty()) {
-		this->response_ = buildResponse(version, 500, "text/html", readFile("./www/index/error_500.html"));
+		// Check if there is an error custom page and if it exists, else give default error page
+		if (config.error_page_.count(500) && stat(config.error_page_[500].c_str(), &stats) != -1)
+			this->response_ = buildResponse(version, 500, "text/html", readFile(config.error_page_[500]));
+		else
+			this->response_ = buildResponse(version, 500, "text/html", readFile("./www/errors/500_default.html"));
 		return ;
 	}
 
@@ -94,6 +119,14 @@ std::string	Response::getStatusMsg(int &statusCode) {
 	switch (statusCode) {
 		case 200:
 			return ("OK");
+		case 201:
+			return ("Created");
+		case 301:
+			return ("Moved Permanently");
+		case 400:
+			return ("Bad Request");
+		case 413:
+			return ("Content Too Large");
 		case 403:
 			return ("Forbidden");
 		case 404:
@@ -119,4 +152,60 @@ std::string	Response::buildResponse(std::string version, int statusCode, std::st
 	response << body;
 
 	return (response.str());
+}
+
+std::string	Response::buildResponse(std::string version, int statusCode, std::string redirectPath) {
+
+	std::stringstream	response;
+
+	response << version << " ";
+	response << statusCode << " ";
+	response << getStatusMsg(statusCode) << "\r\n";
+	response << "Location: " << redirectPath << "\r\n\r\n";
+
+	return (response.str());	
+}
+
+void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
+
+	std::string					root = config.root_;
+	std::vector<std::string>	index = config.index_files_;
+	struct stat					stats;
+
+	// Looking through given indexes
+	std::string	customIndex;
+	if (!index.empty()) {
+		for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
+			customIndex = root + *it;
+			if (stat(customIndex.c_str(), &stats) != -1 && access(customIndex.c_str(), R_OK) != -1) {
+				this->response_ = buildResponse(version, 200, "text/html", readFile(customIndex));
+				return ;	
+			}
+		}
+	}
+
+	// Default page
+	std::string defaultIndex = "./www/index/index.html";
+
+	// Default page Not Found
+	std::map<int, std::string>	error = config.error_page_;
+	if (stat(defaultIndex.c_str(), &stats) == -1) {
+		if (error.count(404) && stat(error[404].c_str(), &stats) != -1 && access(error[404].c_str(), R_OK) != -1)
+			this->response_ = buildResponse(version, 404, "text/html", readFile(config.error_page_[404]));
+		else	
+			this->response_ = buildResponse(version, 404, "text/html", readFile("./www/errors/404_default.html"));
+		return ;
+	}
+
+	// Default page not readable
+	if (access(defaultIndex.c_str(), R_OK) == -1) {
+		if (error.count(403) && stat(error[403].c_str(), &stats) != -1 && access(error[403].c_str(), R_OK) != -1)
+			this->response_ = buildResponse(version, 403, "text/html", readFile(config.error_page_[403]));
+		else	
+			this->response_ = buildResponse(version, 403, "text/html", readFile("./www/errors/403_default.html"));
+		return ;
+	}
+
+	this->response_ = buildResponse(version, 200, "text/html", readFile(defaultIndex));
+	return ;
 }

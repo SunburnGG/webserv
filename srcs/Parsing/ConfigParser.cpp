@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/26 17:24:07 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/27 13:35:07 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -196,8 +196,7 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     {
         location.setRedirectCode(collectToken());
         location.setRedirectPath(collectToken());
-        if (location.getRedirectPath()[0] != '.')
-            throw std::runtime_error("Missing '.' in redirect path in location block");
+		location.setRedirectEnabled(true);
         expect(";");
     }
     else if (directive == "cgi_pass")
