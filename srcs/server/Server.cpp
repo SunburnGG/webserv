@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 11:30:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 17:03:08 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,9 +85,10 @@ Server::~Server() {
 		int status;
 		int	socketFd = it->first;
 		status = close(socketFd);
-		if (status == -1)
+		if ((status == -1) && (g_running == 1))
 			std::cout << "Error: Failed to close fd" << std::endl;
-		std::cout << "Closed socket fd : " << socketFd << std::endl;
+		if (g_running == 1)
+			std::cout << "Closed socket fd : " << socketFd << std::endl;
 	}
 }
 
@@ -306,11 +307,11 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 void	Server::run() {
 	
 	// Request loop
-	while (true) {
+	while (g_running) {
 
 		// Poll
 		int status = poll(pollFds_.data(), pollFds_.size(), -1); // -1 makes poll wait until there is an event in a fd
-		if (status == -1)
+		if ((status == -1) && (g_running == 1))
 			throw PollFailure();
 		
 		// Looking through every fds to see in which fd an event occured
@@ -360,6 +361,7 @@ void	Server::run() {
 			}
 		}
 	}
+	shutdown();
 }
 
 // Je parcours tous les pollFds en boucle en attendant un event
@@ -370,3 +372,14 @@ void	Server::run() {
 // Si ce n'est pas un socket serveur, alors c'est un socket client
 // Je gere donc la requete du client
 // 
+
+
+void Server::shutdown()
+{
+    for (size_t i = 0; i < pollFds_.size(); ++i)
+        close(pollFds_[i].fd);
+
+    pollFds_.clear();
+	std::cout << std::endl;
+	std::cout << "Shutdown executed" << std::endl;
+}

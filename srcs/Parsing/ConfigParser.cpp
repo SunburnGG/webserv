@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/27 13:35:07 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 17:58:13 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -203,9 +203,9 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     {
         std::string extension = collectToken();
         std::string path = collectToken();
+        location.addCGI(extension, path);
         if (path[0] != '.')
             throw std::runtime_error("Missing '.' in cgi path in location block");
-        location.addCGI(extension, path);
         expect(";");
     }
     else if (directive == "location")
@@ -268,9 +268,9 @@ ServerConfig ConfigParser::parse_server()
         {
             std::string code = collectToken();
             std::string path = collectToken();
+            server.addErrorPage(code, path);
             if (path[0] != '.')
                 throw std::runtime_error("Missing '.' in error_page path in server block");
-            server.addErrorPage(code, path);
             expect(";");
         }
         else if (directive == "client_max_body_size")

@@ -3,17 +3,35 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 14:10:49 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 13:41:35 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 16:45:07 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "webserv.hpp"
 
+volatile sig_atomic_t g_running = 1;
+
+void handleSignal(int signum)
+{
+    (void)signum;
+    g_running = 0;
+}
+
 int	main(int ac, char *av[], char *envp[]) {
 
+	struct sigaction sa;
+	memset(&sa, 0, sizeof(sa));
+	sa.sa_handler = SIG_IGN;
+	sigaction(SIGPIPE, &sa, NULL);
+
+	struct sigaction sa_int;
+	memset(&sa_int, 0, sizeof(sa_int));
+	sa_int.sa_handler = handleSignal;
+	sigaction(SIGINT, &sa_int, NULL);
+	sigaction(SIGTERM, &sa_int, NULL);
 	
 	if (ac != 2) {
 		std::cout << "Usage: ./webserv <config>" << std::endl;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 15:02:57 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/02/27 16:47:36 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,8 @@
 
 # define MAX_CONNECTIONS 10
 # define MAX_REQUEST_SIZE 4096
+
+extern volatile sig_atomic_t g_running;
 
 // ServerConfig sert juste de stockage pour la data
 // class ServerConfig {
@@ -90,6 +92,7 @@ class Server
 		~Server();
 
 		void	run();
+		void	shutdown();
 		std::map<int, std::vector<ServerConfig *> > const	&getPortIsConfig() const { return(this->portIsConfig_); };
 		std::map<int, int> const							&getSocketIsPort() const { return(this->socketIsPort_); };
 

@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:23:32 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/26 17:01:04 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/02/27 17:55:00 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -127,7 +127,7 @@ void    ServerConfig::addErrorPage(const std::string &code, const std::string& p
     char c;
     
     if (!(iss >> n) || (iss >> c))
-        throw std::runtime_error("Invalid listen value");
+        throw std::runtime_error("Invalid error code");
         
     error_page_[n] = path;
 }
