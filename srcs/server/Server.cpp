@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 15:48:23 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 16:43:05 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,11 +121,8 @@ int		Server::acceptClient(int const &fd) {
 	socklen_t			clientAddressLen = sizeof(clientAddress);
 
 	int clientFd = accept(fd, (struct sockaddr *)&clientAddress, &clientAddressLen);
-	if (clientFd == -1) {
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return (clientFd);
+	if (clientFd == -1)
 		throw AcceptFailure();
-	}
 
 	// Make client socket non blocking
 	int status = fcntl(clientFd, F_SETFL, O_NONBLOCK);
@@ -164,11 +161,8 @@ void	Server::handleResponse(Client *client) {
 
 	// Sending response to client
 	int	bytes_sent = send(client->getFd(), client->getResponse().c_str() + client->getBytesSent(), client->getResponse().size() - client->getBytesSent(), 0);
-	if (bytes_sent == -1) {
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return ;
+	if (bytes_sent == -1)
 		throw SendFailure();
-	}
 	std::cout << "Sent " << bytes_sent << " bytes to client fd : " << clientFd << std::endl;
 
 	// Counting bytes sent
@@ -262,8 +256,6 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 
 	// Clean if error or skip if chunked
 	if (bytes_read < 0) {
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return ;
 		std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
 		closeClient(clientFd);
 		delFdPoll(clientFd);

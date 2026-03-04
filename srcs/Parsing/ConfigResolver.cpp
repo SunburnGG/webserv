@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigResolver.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/26 17:01:10 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/04 17:10:48 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "ConfigResolver.hpp"
 
-ResolvedConfig::ResolvedConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_(1000000) {};
+ResolvedConfig::ResolvedConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_() {};
     
 ConfigResolver::ConfigResolver()
 {

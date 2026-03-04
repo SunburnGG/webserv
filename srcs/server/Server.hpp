@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 15:11:47 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 16:43:16 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,6 @@
 # include <poll.h>
 # include <string.h>
 # include <unistd.h>
-# include <errno.h>
 # include <stdlib.h>
 # include <signal.h>
 

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/03 16:04:48 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 16:48:46 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 Response::Response(Request &request, ResolvedConfig &config) {
 	
 	struct stat stats;
-
 	std::string	version = request.getVersion();
 
 	// Not Allowed Method
@@ -24,6 +23,12 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		return ;
 	}
 
+	// Body is too big
+	if (config.max_size_body_ < request.getBody().size()) {
+		this->response_ = sendError(413, config, version);
+		return ;
+	}
+	
 	// Default page
 	std::string uri = request.getUri();
 	if (uri == "/") {

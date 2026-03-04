@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 16:20:23 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 17:07:57 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,12 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
     std::string fullPath = "./www" + request.getUri();
     char        **envp	 = buildEnv(request);
 
-    struct stat stats;
+    ConfigResolver::print(resolvedConfig);
+    // Check if body size it too big
+    if (resolvedConfig.max_size_body_ < request.getBody().size())
+        return (sendError(413, resolvedConfig, version));
 	// Check if script exists
+    struct stat stats;
     if (stat(fullPath.c_str(), &stats) == -1)
         return (sendError(404, resolvedConfig, version));
 	// Check if script can exec
@@ -160,6 +164,7 @@ std::string	CGI::buildCGIResponse(std::string &version, int statusCode, std::str
 
 	response << version << " ";
 	response << statusCode << " ";
+    response << Response::getStatusMsg(statusCode) << "\r\n";
 	response << body;
 
 	return (response.str());
