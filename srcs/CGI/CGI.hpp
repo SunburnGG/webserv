@@ -6,14 +6,16 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:34 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 13:06:57 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 15:44:06 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef CGI_HPP
 # define CGI_HPP
 
+# include "../server/Server.hpp"
 # include "../response/Response.hpp"
+# include "../request/Request.hpp"
 # include "../client/Client.hpp"
 # include <string>
 # include <sys/stat.h>
@@ -27,7 +29,8 @@
 class CGI {
 
 	public:
-		int static	doCGI(Client *client, char **envp);
+		std::string static	doCGI(Client *client, ResolvedConfig &resolvedConfig);
+		char		static	**buildEnv(Request &request);
 
 		class ForkFailure : public std::exception {
 			public:
@@ -48,6 +51,10 @@ class CGI {
 		CGI(CGI const &other);
 		CGI	&operator=(CGI const &other);
 		~CGI();
+
+		std::vector<std::string> static createEnv(Request &request);
+		char static **convertEnv(std::vector<std::string> &vectEnv);
+		std::string	static buildCGIResponse(std::string &version, int statusCode, std::string &body);
 };
 
 #endif

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 14:10:49 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 16:45:07 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/03 15:29:01 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ void handleSignal(int signum)
     g_running = 0;
 }
 
-int	main(int ac, char *av[], char *envp[]) {
+int	main(int ac, char *av[]) {
 
 	struct sigaction sa;
 	memset(&sa, 0, sizeof(sa));
@@ -40,7 +40,7 @@ int	main(int ac, char *av[], char *envp[]) {
 	
 	try {
 		ConfigParser	config(av[1]);
-		Server			server(config, envp);
+		Server			server(config);
 		
 		server.run();
 

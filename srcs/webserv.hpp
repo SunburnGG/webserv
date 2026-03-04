@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 14:11:16 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 14:13:48 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/02 18:11:16 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,5 +22,6 @@
 # include "./request/Request.hpp"
 # include "./response/Response.hpp"
 # include "./CGI/CGI.hpp"
+# include "./errors/Errors.hpp"
 
 #endif

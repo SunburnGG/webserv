@@ -6,7 +6,7 @@
 #    By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/02/16 14:21:41 by dkittaya          #+#    #+#              #
-#    Updated: 2026/02/26 14:36:05 by dkittaya         ###   ########.fr        #
+#    Updated: 2026/03/02 18:13:47 by dkittaya         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -30,6 +30,7 @@ SRCS		=	$(SRCS_PATH)main.cpp					\
 				$(SRCS_PATH)request/Request.cpp			\
 				$(SRCS_PATH)response/Response.cpp		\
 				$(SRCS_PATH)server/Server.cpp			\
+				$(SRCS_PATH)errors/Errors.cpp			\
 
 OBJS		=	$(SRCS:.cpp=.o)
 

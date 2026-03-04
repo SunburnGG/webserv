@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 17:03:08 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/04 15:48:23 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(ConfigParser const &config, char **envp) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), envp_(envp) {
+Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_() {
 	
 	// Fills portIsConfig map
 	std::vector<ServerConfig> serverBlocks = config.getServer();
@@ -147,6 +147,16 @@ void	Server::closeClient(int const &clientFd) {
 	std::cout << "Closed socket fd : " << clientFd << std::endl;
 }
 
+ResolvedConfig Server::findResolved(Client *client) {
+	
+	Request			request = client->getRequestParsed();
+
+	// Find correct server block
+	ServerConfig	const *serverBlock = config_.findServer(client->getPort());
+	LocationConfig	const *location = serverBlock->findLocation(request.getUri());
+	return (ConfigResolver::resolve(*serverBlock, location));
+}
+
 void	Server::handleResponse(Client *client) {
 	
 	int		clientFd		= client->getFd();
@@ -180,7 +190,7 @@ void	Server::parseRequest(Client *client) {
 	std::string	raw = client->getRequestRaw();
 	Request		parsedRequest(raw);
 
-	parsedRequest.display();
+	// std::cout << "Request : " << raw << std::endl;
 	client->setRequestParsed(parsedRequest);
 }
 
@@ -188,38 +198,31 @@ bool	Server::isCGI(Client *client) {
 	
 	Request request = client->getRequestParsed();
 
-	if (request.getCGI())
+	if (request.getCGI() && request.getUri().find(".py\0") != std::string::npos)
 		return (true);
 	return (false);
 }
 
-bool	Server::createResponse(Client *client) {
+bool	Server::createResponse(Client *client, ResolvedConfig &resolvedConfig) {
 	
 	Request			request = client->getRequestParsed();
-
-	// Find correct server block
-	ServerConfig	const *serverBlock = config_.findServer(client->getPort());
-	LocationConfig	const *location = serverBlock->findLocation(request.getUri());
-	ResolvedConfig	resolvedConfig = ConfigResolver::resolve(*serverBlock, location);
-
-	// Build response
 	Response		response(request, resolvedConfig);
 
+	// Build response
 	if (response.getResponse().empty())
 		return (false);
 	client->setResponse(response.getResponse());
-	std::cout << "Response : " << response.getResponse() << std::endl;
 	return (true);
 }
 
 bool	Server::isRequestComplete(std::string &request) {
-	
+	std::cout << request << std::endl;
 	// "\r\n\r\n" is the terminator for a header
 	size_t	headerEnd = request.find("\r\n\r\n");
 	if (headerEnd == std::string::npos)
 		return (false);
-	
-	if (request.compare(0, 3, "GET") == 0)
+
+	if (request.compare(0, 3, "GET") == 0 || request.compare(0, 6, "DELETE") == 0)
 		return (true);
 
 	if (request.compare(0, 4, "POST") == 0) {
@@ -242,6 +245,7 @@ bool	Server::isRequestComplete(std::string &request) {
 		if (request.size() >= headerEnd + 4 + contentLength)
 			return (true);
 	}
+
 	return (false);
 }
 
@@ -249,11 +253,11 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	
 	std::cout << "Handle request fd : " << pollFd.fd << std::endl;
 	
-	char	buffer[MAX_REQUEST_SIZE];
+	char	buffer[BUFFER_SIZE];
 	int		clientFd = client->getFd();
 
 	// Reading request from client
-	int bytes_read = recv(clientFd, buffer, MAX_REQUEST_SIZE, 0);
+	int bytes_read = recv(clientFd, buffer, BUFFER_SIZE, 0);
 	std::cout << "Read " << bytes_read << " bytes from client fd : " << clientFd << std::endl; 
 
 	// Clean if error or skip if chunked
@@ -281,17 +285,18 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 
 	// Append bytes read to request until completion
 	client->appendRequest(buffer, bytes_read);
-	
+
 	// Request is complete, create a response
 	std::string	request = client->getRequestRaw();
 	if (isRequestComplete(request)) {
 		parseRequest(client);
+		ResolvedConfig resolvedConfig = findResolved(client);
 		if (isCGI(client)) {
 			std::cout << "IN CGI" << std::endl;
-			CGI::doCGI(client, envp_);
+			client->setResponse(CGI::doCGI(client, resolvedConfig));
 		}
 		else {
-			if (!createResponse(client)) {
+			if (!createResponse(client, resolvedConfig)) {
 				closeClient(clientFd);
 				delFdPoll(clientFd);
 				clients_.erase(clientFd);
@@ -299,6 +304,7 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 				return ;
 			}
 		}
+		std::cout << client->getResponse() << std::endl;
 		client->setState(WRITING);
 		pollFd.events = POLLOUT;
 	}

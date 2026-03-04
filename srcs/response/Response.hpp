@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 13:39:54 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/02 18:09:44 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 
 # include "../request/Request.hpp"
 # include "../Parsing/ConfigResolver.hpp"
+# include "../errors/Errors.hpp"
 # include <vector>
 # include <unistd.h>
 # include <fcntl.h>
@@ -30,14 +31,14 @@ class Response {
 		~Response();
 
 		std::string	static	readFile(std::string path);
+		std::string	static	buildResponse(std::string version, int statusCode, std::string contentType, std::string body);
+		std::string	static	getStatusMsg(int &statusCode);
 
 		std::string	const &getResponse(void) const	{ return (this->response_); };
 
 	private:
 		bool		allowedMethod(std::string const &method, std::vector<std::string> &configMethod);
 		std::string	getContentType(std::string path);
-		std::string	getStatusMsg(int &statusCode);
-		std::string	buildResponse(std::string version, int statusCode, std::string contentType, std::string body);
 		std::string	buildResponse(std::string version, int statusCode, std::string redirectPath);
 		void		handleDefault(std::string &version, ResolvedConfig &config);
 

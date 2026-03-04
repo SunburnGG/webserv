@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 12:22:26 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/03 17:18:19 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Request.hpp"
 
-Request::Request() : method_(), uri_(), version_(), header_(), body_(), cgi_() {
+Request::Request() : method_(), uri_(), query_(), version_(), header_(), body_(), cgi_() {
 }
 
 Request::Request(std::string &request) {
@@ -22,6 +22,7 @@ Request::Request(std::string &request) {
 
 	this->method_	= findMethod(request);
 	this->uri_		= findUri(request);
+	this->query_	= findQuery(request);
 	this->version_	= findVersion(request);
 	this->header_	= findHeader(request);
 	this->body_		= findBody(request);
@@ -43,6 +44,7 @@ Request	&Request::operator=(Request const &other) {
 	if (this != &other) {
 		this->method_ = other.method_;
 		this->uri_ = other.uri_;
+		this->query_ = other.query_;
 		this->version_ = other.version_;
 		this->header_ = other.header_;
 		this->body_ = other.body_;
@@ -55,6 +57,7 @@ void	Request::display() {
 
 	std::cout << "Method : " << this->method_ << std::endl;
 	std::cout << "Uri : " << this->uri_ << std::endl;
+	std::cout << "Query : " << this->query_ << std::endl;
 	std::cout << "Version : " << this->version_ << std::endl;
 	std::cout << "Header : ";
 	for (std::map<std::string, std::string>::iterator it = this->header_.begin(); it != this->header_.end(); ++it) {
@@ -78,20 +81,52 @@ std::string	Request::findMethod(std::string &request) {
 	return (method);
 }
 
-std::string	Request::findUri(std::string &request) {
+std::string Request::findFullUri(std::string &request) {
 
-	std::string	uri;
+	std::string	requestLine;
+	std::string fullUri;
 
-	size_t start = request.find(' ');
+	size_t lineEnd = request.find("\r\n");
+	if (lineEnd == std::string::npos)
+		throw InvalidRequest();
+	requestLine = request.substr(0, lineEnd);
+
+	size_t start = requestLine.find(" ");
 	if (start == std::string::npos)
 		throw InvalidRequest();
-
-	size_t end = request.find(' ', start + 1);
+	
+	size_t end = requestLine.find(" ", start + 1);
 	if (end == std::string::npos)
 		throw InvalidRequest();
 
-	uri = request.substr(start + 1, end - start - 1);
+	fullUri = requestLine.substr(start + 1, end - start - 1);
+	return (fullUri);
+}
+
+std::string	Request::findUri(std::string &request) {
+
+	std::string fullUri = findFullUri(request);
+	std::string	uri;
+
+	size_t pos = fullUri.find("?");
+	if (pos == std::string::npos)
+		return (fullUri);
+
+	uri = fullUri.substr(0, pos);
 	return (uri);
+}
+
+std::string Request::findQuery(std::string &request) {
+	
+	std::string fullUri = findFullUri(request);
+	std::string	query;
+
+	size_t pos = fullUri.find("?");
+	if (pos == std::string::npos)
+		return ("");
+
+	query = fullUri.substr(pos + 1);
+	return (query);
 }
 
 std::string	Request::findVersion(std::string &request) {

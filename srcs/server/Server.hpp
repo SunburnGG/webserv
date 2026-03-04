@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 16:47:36 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/04 15:11:47 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,9 +35,10 @@
 # include <unistd.h>
 # include <errno.h>
 # include <stdlib.h>
+# include <signal.h>
 
 # define MAX_CONNECTIONS 10
-# define MAX_REQUEST_SIZE 4096
+# define BUFFER_SIZE 4096
 
 extern volatile sig_atomic_t g_running;
 
@@ -88,7 +89,7 @@ extern volatile sig_atomic_t g_running;
 class Server
 {
 	public:
-		Server(ConfigParser const &config, char **envp);
+		Server(ConfigParser const &config);
 		~Server();
 
 		void	run();
@@ -175,21 +176,22 @@ class Server
 		void	delFdPoll(int const &fd);
 		int		acceptClient(int const &fd);
 		void	closeClient(int const &clientFd);
-	
+			
 		void	handleRequest(Client *client, pollfd &pollFd);
 		bool	isRequestComplete(std::string &request);
 		void	parseRequest(Client *client);
 
 		void	handleResponse(Client *client);
-		bool	createResponse(Client *client);
+		bool	createResponse(Client *client, ResolvedConfig &resolvedConfig);
 		bool	isCGI(Client *client);
+
+		ResolvedConfig	findResolved(Client *client);
 
 		ConfigParser								config_;		// 1 node per server block
 		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 		std::vector<pollfd>							pollFds_;
 		std::map<int, Client *>						clients_;		// key=clientFd, value=clientRequestData
-		char**										envp_;
 };
 
 #endif

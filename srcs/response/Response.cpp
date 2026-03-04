@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/27 13:40:41 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/03 16:04:48 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,18 +14,13 @@
 
 Response::Response(Request &request, ResolvedConfig &config) {
 	
-	ConfigResolver::print(config);
 	struct stat stats;
 
 	std::string	version = request.getVersion();
 
 	// Not Allowed Method
 	if (!allowedMethod(request.getMethod(), config.methods_)) {
-		// Check if there is an error custom page and if it exists, else give default error page
-		if (config.error_page_.count(405) && stat(config.error_page_[405].c_str(), &stats) != -1)
-			this->response_ = buildResponse(version, 405, "text/html", readFile(config.error_page_[405]));
-		else
-			this->response_ = buildResponse(version, 405, "text/html", readFile("./www/errors/405_default.html"));
+		this->response_ = sendError(405, config, version);
 		return ;
 	}
 
@@ -45,32 +40,20 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	std::string	path = config.root_ + uri;
 	// Not Found
 	if (stat(path.c_str(), &stats) == -1) {
-		// Check if there is an error custom page and if it exists, else give default error page
-		if (config.error_page_.count(404) && stat(config.error_page_[404].c_str(), &stats) != -1)
-			this->response_ = buildResponse(version, 404, "text/html", readFile(config.error_page_[404]));
-		else	
-			this->response_ = buildResponse(version, 404, "text/html", readFile("./www/errors/404_default.html"));
+		this->response_ = sendError(404, config, version);
 		return ;
 	}
 	
 	// Exists but cannot read
 	if (access(path.c_str(), R_OK) == -1) {
-		// Check if there is an error custom page and if it exists, else give default error page
-		if (config.error_page_.count(403) && stat(config.error_page_[403].c_str(), &stats) != -1)
-			this->response_ = buildResponse(version, 403, "text/html", readFile(config.error_page_[403]));
-		else
-			this->response_ = buildResponse(version, 403, "text/html", readFile("./www/errors/403_default.html"));
+		this->response_ = sendError(403, config, version);
 		return ;
 	}
 
 	// Server error
 	std::string body = readFile(path);
 	if (body.empty()) {
-		// Check if there is an error custom page and if it exists, else give default error page
-		if (config.error_page_.count(500) && stat(config.error_page_[500].c_str(), &stats) != -1)
-			this->response_ = buildResponse(version, 500, "text/html", readFile(config.error_page_[500]));
-		else
-			this->response_ = buildResponse(version, 500, "text/html", readFile("./www/errors/500_default.html"));
+		this->response_ = sendError(500, config, version);
 		return ;
 	}
 
@@ -108,7 +91,6 @@ std::string	Response::readFile(std::string path) {
 		std::cout << "Cannot open file : " << path << std::endl;
 		return ("");
 	}
-	
 	std::stringstream	body;
 	body << file.rdbuf();
 	return (body.str());

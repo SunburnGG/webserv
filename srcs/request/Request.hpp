@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 13:49:56 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/03 17:08:54 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,9 +33,11 @@ class	Request {
 
 		std::string const	&getMethod(void)	const { return (this->method_); };
 		std::string const	&getUri(void)		const { return (this->uri_); };
+		std::string const	&getQuery(void)		const { return (this->query_); };
 		std::string const	&getVersion(void)	const { return (this->version_); };
 		std::string const 	&getBody(void)		const { return (this->body_); };
 		bool		const	&getCGI(void)		const { return (this->cgi_); };
+		std::map<std::string, std::string> 		const &getHeader(void)	const { return (this->header_); };
 
 		class	IsEmptyException : public std::exception {
 			public:
@@ -60,7 +62,9 @@ class	Request {
 		
 	private:
 		std::string	findMethod(std::string &request);
+		std::string findFullUri(std::string &request);
 		std::string	findUri(std::string &request);
+		std::string findQuery(std::string &request);
 		std::string	findVersion(std::string &request);
 		std::map<std::string, std::string>	findHeader(std::string &request);
 		std::string	findBody(std::string &request);
@@ -68,6 +72,7 @@ class	Request {
 
 		std::string	method_;
 		std::string	uri_;
+		std::string query_;
 		std::string	version_;
 		std::map<std::string, std::string>	header_;
 		std::string	body_;
