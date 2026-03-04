@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:34 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 15:44:06 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 16:19:59 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,6 +54,7 @@ class CGI {
 
 		std::vector<std::string> static createEnv(Request &request);
 		char static **convertEnv(std::vector<std::string> &vectEnv);
+		void static	deleteEnv(char **envp);
 		std::string	static buildCGIResponse(std::string &version, int statusCode, std::string &body);
 };
 

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 15:58:58 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/04 16:20:23 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,7 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
         execve(argv[0], argv, envp);
 		delete argv[0];
 		delete argv[1];
+        CGI::deleteEnv(envp);
     }
     std::string response;
     char		buffer[BUFFER_SIZE];
@@ -79,7 +80,7 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
     // Closing fds and delete
     close(parentFd[1]);
     close(childFd[0]);
-	delete [] envp;
+	CGI::deleteEnv(envp);
 
 	response = CGI::buildCGIResponse(version, 200, response);
     return (response);
@@ -141,6 +142,16 @@ char    **CGI::buildEnv(Request &request) {
 	char		                **envp  = convertEnv(vectEnv);
     
     return (envp);
+}
+
+void    CGI::deleteEnv(char **envp) {
+    
+    int i = 0;
+    while (envp[i] != NULL) {
+        delete envp[i];
+        ++i;
+    }
+    delete [] envp;
 }
 
 std::string	CGI::buildCGIResponse(std::string &version, int statusCode, std::string &body) {
