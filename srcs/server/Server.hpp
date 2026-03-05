@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 16:43:16 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 12:19:07 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,8 +92,8 @@ class Server
 		~Server();
 
 		void	run();
-		void	shutdown();
-		std::map<int, std::vector<ServerConfig *> > const	&getPortIsConfig() const { return(this->portIsConfig_); };
+		
+		std::map<int, std::vector<const ServerConfig *> > const	&getPortIsConfig() const { return(this->portIsConfig_); };
 		std::map<int, int> const							&getSocketIsPort() const { return(this->socketIsPort_); };
 
 		class SocketCreateFailure : public std::exception {
@@ -171,10 +171,13 @@ class Server
 		Server(Server const &other);
 		Server	&operator=(Server const &other);
 
-		void	addFdPoll(int const &fd);
-		void	delFdPoll(int const &fd);
-		int		acceptClient(int const &fd);
-		void	closeClient(int const &clientFd);
+		void	removeClient(int fd);
+		void	shutdown(void);
+
+		void	addFdPoll(int fd);
+		void	delFdPoll(int fd);
+		int		acceptClient(int fd);
+		void	closeClient(int clientFd);
 			
 		void	handleRequest(Client *client, pollfd &pollFd);
 		bool	isRequestComplete(std::string &request);
@@ -187,7 +190,7 @@ class Server
 		ResolvedConfig	findResolved(Client *client);
 
 		ConfigParser								config_;		// 1 node per server block
-		std::map<int, std::vector<ServerConfig *> >	portIsConfig_;	// key=port, value=config
+		std::map<int, std::vector<const ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 		std::vector<pollfd>							pollFds_;
 		std::map<int, Client *>						clients_;		// key=clientFd, value=clientRequestData
