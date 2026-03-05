@@ -1,24 +1,80 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>API Tester</title>
-    <link rel="stylesheet" href="style.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Webserv</title>
+	<link rel="stylesheet" href="style.css">
+	<link rel="icon" href="/favicon.svg" type="image/svg">
 </head>
 <body>
+	<section class="wrapperAll container">
 
-<header>
-    <h1>API Tester</h1>
-</header>
+ </div>
+		<div class="mainTitle">
+			<img class="logo42" src="./42-logo.png" alt="42 logo">
+			<h1 class="title">WEBSERV</h1>
+		</div>
+		<div class="bigLine"></div>
+		<div class="titleSection"><h2>Mandatory</h2></div>
 
-<div class="container">
-    <h2>Choisir une méthode</h2>
-    <div class="nav-buttons">
-        <button onclick="location.href='get.html'">Tester GET</button>
-        <button onclick="location.href='post.html'">Tester POST</button>
-        <button onclick="location.href='delete.html'">Tester DELETE</button>
-    </div>
-</div>
+		<section class="features">
+			<div class="wrapper">
+				<h2 class="subtitle">GET</h2>
+				<div class="line"></div>
+				<p>Try a simple Get Method to display GET.html </p>
+				<a href="./get.html" class="link"><div class="button">Try</div></a>
+			</div>
 
+			<div class="wrapper">
+				<h2 class="subtitle">POST</h2>
+				<div class="line"></div>
+				<p>Try Post Method</p>
+				<a href="./post.html" class="link"><div class="button">Try</div></a>
+			</div>
+
+			<div class="wrapper">
+				<h2 class="subtitle">DELETE</h2>
+				<div class="line"></div>
+				<p>Try Delete Method</p>
+				<a href="./delete.html" class="link"><div class="button">Try</div></a>
+			</div>
+
+			<div class="wrapper">
+				<h2 class="subtitle">UPLOAD</h2>
+				<div class="line"></div>
+				<p>Upload a File on Server</p>
+				<a href="./upload.html" class="link"><div class="button">Try</div></a>
+			</div>
+
+			<div class="wrapper">
+				<h2 class="subtitle">DOWNLOAD</h2>
+				<div class="line"></div>
+				<p>Get back the files you just uploaded</p>
+				<a href="./download.html" class="link"><div class="button">Try</div></a>
+			</div>
+
+			<div class="wrapper">
+				<h2 class="subtitle">List Directory</h2>
+				<div class="line"></div>
+				<p>List the files in /list</p>
+				<a href="/list" class="link"><div class="button">Try</div></a>
+			</div>
+			
+			
+			<div class="wrapper">
+				<h2 class="subtitle">Redirection</h2>
+				<div class="line"></div>
+				<p>Go to <u>youtube.com</u> with 301 Redirection</p>
+				<a href="/youtube.com" class="link"><div class="button">Try</div></a>
+			</div>
+
+			<div class="wrapper">
+				<h2 class="subtitle">Custom Error Pages</h2>
+				<div class="line"></div>
+				<p>Display custom 404 Error Pages</p>
+				<a href="../errors/404_custom.html" class="link"><div class="button">Try</div></a>
+			</div>
+		
 </body>
 </html>

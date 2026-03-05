@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 16:43:05 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 16:28:30 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_() {
 	
 	// Fills portIsConfig map
-	std::vector<ServerConfig> serverBlocks = config.getServer();
+	const std::vector<ServerConfig> &serverBlocks = config.getServer();
 	for (size_t i = 0; i < serverBlocks.size(); ++i) {
 		
 		// std::vector<int>	listenedPorts = this->config_[i].getListen();
@@ -28,7 +28,7 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 	}
 
 	// Creates sockets
-	for (std::map<int, std::vector<ServerConfig *> >::iterator it = portIsConfig_.begin(); it != portIsConfig_.end(); ++it) {
+	for (std::map<int, std::vector<const ServerConfig *> >::iterator it = portIsConfig_.begin(); it != portIsConfig_.end(); ++it) {
 
 		int	status;
 		int	port = it->first;
@@ -79,22 +79,41 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 	}
 }
 
-Server::~Server() {
+// Server::~Server() {
 	
-	for (std::map<int, int>::iterator it = this->socketIsPort_.begin(); it != this->socketIsPort_.end(); ++it) {
-		int status;
-		int	socketFd = it->first;
-		status = close(socketFd);
-		if ((status == -1) && (g_running == 1))
-			std::cout << "Error: Failed to close fd" << std::endl;
-		if (g_running == 1)
-			std::cout << "Closed socket fd : " << socketFd << std::endl;
-	}
+// 	for (std::map<int, int>::iterator it = this->socketIsPort_.begin(); it != this->socketIsPort_.end(); ++it) {
+// 		int status;
+// 		int	socketFd = it->first;
+// 		status = close(socketFd);
+// 		if ((status == -1) && (g_running == 1))
+// 			std::cout << "Error: Failed to close fd" << std::endl;
+// 		if (g_running == 1)
+// 			std::cout << "Closed socket fd : " << socketFd << std::endl;
+// 	}
+// }
+
+Server::~Server() 
+{
+    for (std::map<int, int>::iterator it = socketIsPort_.begin(); it != socketIsPort_.end(); ++it)
+    {
+        if (close(it->first) == -1)
+            std::cerr << "Error: Failed to close fd " << it->first << std::endl;
+    }
 }
 
 // Add fd in poll
-void	Server::addFdPoll(int const &fd) {
+void	Server::addFdPoll(int fd) 
+{
 
+	if (fd < 0)
+		return;
+		
+	for (size_t i = 0; i < pollFds_.size(); ++i)
+	{
+		if (pollFds_[i].fd == fd)
+			return;
+	}
+	
 	pollfd	pollFd;
 
 	pollFd.fd = fd;
@@ -104,45 +123,91 @@ void	Server::addFdPoll(int const &fd) {
 	std::cout << "Added fd : " << fd << " to poll" << std::endl;
 }
 
-void	Server::delFdPoll(int const &fd) {
+// void	Server::delFdPoll(int const &fd) {
 	
-	for (std::vector<pollfd>::iterator it = this->pollFds_.begin(); it != this->pollFds_.end(); ++it) {
-		if (it->fd == fd) {
-			this->pollFds_.erase(it);
-			std::cout << "Deleted fd : " << fd << " to poll" << std::endl;
-			break ;
-		}
-	}
+// 	for (std::vector<pollfd>::iterator it = this->pollFds_.begin(); it != this->pollFds_.end(); ++it) {
+// 		if (it->fd == fd) {
+// 			this->pollFds_.erase(it);
+// 			std::cout << "Deleted fd : " << fd << " to poll" << std::endl;
+// 			break ;
+// 		}
+// 	}
+// }
+
+void	Server::delFdPoll(int fd) 
+{
+    for (size_t i = 0; i < pollFds_.size(); ++i) 
+	{
+        if (pollFds_[i].fd == fd) 
+		{
+            pollFds_[i] = pollFds_.back();
+            pollFds_.pop_back();
+            return;
+        }
+    }
 }
 
-int		Server::acceptClient(int const &fd) {
+// int		Server::acceptClient(int fd) {
+
+// 	sockaddr_storage	clientAddress;
+// 	socklen_t			clientAddressLen = sizeof(clientAddress);
+
+// 	int clientFd = accept(fd, (struct sockaddr *)&clientAddress, &clientAddressLen);
+// 	if (clientFd == -1)
+// 		throw AcceptFailure();
+
+// 	// Make client socket non blocking
+// 	int status = fcntl(clientFd, F_SETFL, O_NONBLOCK);
+// 	if (status == -1)
+// 		throw FcntlFailure();
+
+// 	int	port = this->socketIsPort_[fd];
+// 	std::cout << "New connection in port : " << port << std::endl;
+// 	std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
+	
+// 	return (clientFd);
+// }
+
+int		Server::acceptClient(int fd) 
+{
 
 	sockaddr_storage	clientAddress;
 	socklen_t			clientAddressLen = sizeof(clientAddress);
+	int clientFd;
 
-	int clientFd = accept(fd, (struct sockaddr *)&clientAddress, &clientAddressLen);
-	if (clientFd == -1)
-		throw AcceptFailure();
-
-	// Make client socket non blocking
-	int status = fcntl(clientFd, F_SETFL, O_NONBLOCK);
-	if (status == -1)
-		throw FcntlFailure();
-
-	int	port = this->socketIsPort_[fd];
-	std::cout << "New connection in port : " << port << std::endl;
-	std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
-	
-	return (clientFd);
+	while((clientFd = accept(fd, (struct sockaddr *)&clientAddress, &clientAddressLen)))
+	{
+		if (fcntl(clientFd, F_SETFL, O_NONBLOCK) == -1)
+		{
+			close(clientFd);
+			throw FcntlFailure();
+		}
+		int port = this->socketIsPort_[fd];
+		std::cout << "New connection on port: " << port << ", client fd: " << clientFd << std::endl;
+		return clientFd;
+	}
+	if (errno == EAGAIN || errno == EWOULDBLOCK)
+		return (-1);
+	throw AcceptFailure();
 }
 
-void	Server::closeClient(int const &clientFd) {
+// void	Server::closeClient(int clientFd) {
 	
-	int status = close(clientFd);
-	if (status == -1)
-		throw CloseFailure();
-	std::cout << "Closed socket fd : " << clientFd << std::endl;
+// 	int status = close(clientFd);
+// 	if (status == -1)
+// 		throw CloseFailure();
+// 	std::cout << "Closed socket fd : " << clientFd << std::endl;
+// }
+
+void	Server::closeClient(int clientFd) 
+{
+	delFdPoll(clientFd);
+	if (close(clientFd) == -1)
+		std::cerr << "Failed to close fd: " << clientFd << std::endl;
+	else
+		std::cout << "Closed socket fd: " << clientFd << std::endl;
 }
+
 
 ResolvedConfig Server::findResolved(Client *client) {
 	
@@ -153,6 +218,8 @@ ResolvedConfig Server::findResolved(Client *client) {
 	LocationConfig	const *location = serverBlock->findLocation(request.getUri());
 	return (ConfigResolver::resolve(*serverBlock, location));
 }
+
+
 
 void	Server::handleResponse(Client *client) {
 	
@@ -170,11 +237,13 @@ void	Server::handleResponse(Client *client) {
 		client->setBytesSent(clientBytesSent + bytes_sent);
 	
 	// Client received complete response
-	if (client->getBytesSent() == client->getResponse().size()) {
-		closeClient(clientFd);
-		delFdPoll(clientFd);
-		delete clients_[clientFd];
-		clients_.erase(clientFd);
+	if (client->getBytesSent() == client->getResponse().size()) 
+	{
+		removeClient(clientFd);
+		// closeClient(clientFd);
+		// delFdPoll(clientFd);
+		// delete clients_[clientFd];
+		// clients_.erase(clientFd);
 		std::cout << "Delete Client Fd : " << clientFd << std::endl;
 	}
 }
@@ -257,21 +326,23 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	// Clean if error or skip if chunked
 	if (bytes_read < 0) {
 		std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
-		closeClient(clientFd);
-		delFdPoll(clientFd);
-		delete clients_[clientFd];
-		clients_.erase(clientFd);
-		std::cout << "Delete Client Fd : " << clientFd << std::endl;
+		removeClient(clientFd);
+		// closeClient(clientFd);
+		// delFdPoll(clientFd);
+		// delete clients_[clientFd];
+		// clients_.erase(clientFd);
+		// std::cout << "Delete Client Fd : " << clientFd << std::endl;
 		return ;
 	}
 
 	// End of request
 	else if (bytes_read == 0) {
 		std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
-		closeClient(clientFd);
-		delFdPoll(clientFd);
-		clients_.erase(clientFd);
-		std::cout << "Delete Client Fd : " << clientFd << std::endl;
+		removeClient(clientFd);
+		// closeClient(clientFd);
+		// delFdPoll(clientFd);
+		// clients_.erase(clientFd);
+		// std::cout << "Delete Client Fd : " << clientFd << std::endl;
 		return ;
 	}
 
@@ -288,11 +359,13 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 			client->setResponse(CGI::doCGI(client, resolvedConfig));
 		}
 		else {
-			if (!createResponse(client, resolvedConfig)) {
-				closeClient(clientFd);
-				delFdPoll(clientFd);
-				clients_.erase(clientFd);
-				std::cout << "Delete Client Fd : " << clientFd << std::endl;
+			if (!createResponse(client, resolvedConfig)) 
+			{
+				removeClient(clientFd);
+				// closeClient(clientFd);
+				// delFdPoll(clientFd);
+				// clients_.erase(clientFd);
+				// std::cout << "Delete Client Fd : " << clientFd << std::endl;
 				return ;
 			}
 		}
@@ -302,6 +375,21 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	}
 }
 
+
+void Server::removeClient(int fd)
+{
+    std::cout << "Removing client fd : " << fd << std::endl;
+
+	delFdPoll(fd);
+    close(fd);
+    std::map<int, Client*>::iterator it = clients_.find(fd);
+    if (it != clients_.end())
+    {
+        delete it->second;
+        clients_.erase(it);
+    }
+}
+
 void	Server::run() {
 	
 	// Request loop
@@ -309,11 +397,16 @@ void	Server::run() {
 
 		// Poll
 		int status = poll(pollFds_.data(), pollFds_.size(), -1); // -1 makes poll wait until there is an event in a fd
-		if ((status == -1) && (g_running == 1))
+		if (status == -1)
+		{
+			if (errno == EINTR)
+				continue;
 			throw PollFailure();
+		}
 		
 		// Looking through every fds to see in which fd an event occured
-		for (size_t i = 0; i < pollFds_.size(); ++i) {
+		for (size_t i = 0; i < pollFds_.size(); ++i) 
+		{
 
 			// Skip fds without event
 			if (!(pollFds_[i].revents))
@@ -324,12 +417,13 @@ void	Server::run() {
 			
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-				closeClient(listeningFd);
-				delFdPoll(listeningFd);
-				if (clients_.count(listeningFd)) {
-					delete clients_[listeningFd];
-					clients_.erase(listeningFd);
-				}
+				// closeClient(listeningFd);
+				// delFdPoll(listeningFd);
+				// if (clients_.count(listeningFd)) {
+				// 	delete clients_[listeningFd];
+				// 	clients_.erase(listeningFd);
+				// }
+				removeClient(listeningFd);
 				i--;
 				continue;
 			}
@@ -359,7 +453,9 @@ void	Server::run() {
 			}
 		}
 	}
-	shutdown();
+	std::cout << std::endl;
+	std::cout << "Shutdown executed" << std::endl;
+	// shutdown();
 }
 
 // Je parcours tous les pollFds en boucle en attendant un event
@@ -375,7 +471,10 @@ void	Server::run() {
 void Server::shutdown()
 {
     for (size_t i = 0; i < pollFds_.size(); ++i)
-        close(pollFds_[i].fd);
+	{
+		if (pollFds_[i].fd)
+        	close(pollFds_[i].fd);
+	}
 
     pollFds_.clear();
 	std::cout << std::endl;

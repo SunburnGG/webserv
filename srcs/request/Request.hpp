@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/03 17:08:54 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 15:50:27 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,20 +24,20 @@ class	Request {
 
 	public:
 		Request();
-		Request(std::string	&request);
+		Request(std::string const &request);
 		Request(Request const &other);
 		Request	&operator=(Request const &other);
 		~Request();
 
 		void	display();
 
-		std::string const	&getMethod(void)	const { return (this->method_); };
-		std::string const	&getUri(void)		const { return (this->uri_); };
-		std::string const	&getQuery(void)		const { return (this->query_); };
-		std::string const	&getVersion(void)	const { return (this->version_); };
-		std::string const 	&getBody(void)		const { return (this->body_); };
-		bool		const	&getCGI(void)		const { return (this->cgi_); };
-		std::map<std::string, std::string> 		const &getHeader(void)	const { return (this->header_); };
+		std::string const	&getMethod(void)	const;
+		std::string const	&getUri(void)		const;
+		std::string const	&getQuery(void)		const;
+		std::string const	&getVersion(void)	const;
+		std::string const 	&getBody(void)		const;
+		bool		const	&getCGI(void)		const;
+		std::map<std::string, std::string> 		const &getHeader(void) const;
 
 		class	IsEmptyException : public std::exception {
 			public:
@@ -61,14 +61,14 @@ class	Request {
 		};		
 		
 	private:
-		std::string	findMethod(std::string &request);
-		std::string findFullUri(std::string &request);
-		std::string	findUri(std::string &request);
-		std::string findQuery(std::string &request);
-		std::string	findVersion(std::string &request);
-		std::map<std::string, std::string>	findHeader(std::string &request);
-		std::string	findBody(std::string &request);
-		bool		findCGI(std::string &request);
+		bool		findCGI(std::string const &request);
+		std::string	findMethod(std::string const &request);
+		std::string findFullUri(std::string const &request);
+		std::string	findUri(std::string const &request);
+		std::string findQuery(std::string const &request);
+		std::string	findVersion(std::string const &request);
+		std::string	findBody(std::string const &request);
+		std::map<std::string, std::string>	findHeader(std::string const &request);
 
 		std::string	method_;
 		std::string	uri_;

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/05 16:37:26 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 21:56:13 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -168,4 +168,9 @@ std::string	CGI::buildCGIResponse(std::string &version, int statusCode, std::str
 	response << body;
 
 	return (response.str());
+}
+
+CGI::~CGI()
+{
+    return ;
 }

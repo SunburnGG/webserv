@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/03 17:18:19 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 15:50:15 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 Request::Request() : method_(), uri_(), query_(), version_(), header_(), body_(), cgi_() {
 }
 
-Request::Request(std::string &request) {
+Request::Request(std::string const &request) {
 
 	if (request.empty())
 		throw Request::IsEmptyException();
@@ -29,19 +29,20 @@ Request::Request(std::string &request) {
 	this->cgi_		= findCGI(request);
 }
 
-Request::~Request() {
+Request::~Request() 
+{
+	return ;
 }
 
-Request::Request(Request const &other) {
-	
-	if (this != &other) {
-		*this = other;
-	}
+Request::Request(Request const &other) : method_(other.method_), uri_(other.uri_),query_(other.query_) ,version_(other.version_), header_(other.header_), body_(other.body_), cgi_(other.cgi_)
+{
+	return ;
 }
 
-Request	&Request::operator=(Request const &other) {
-
-	if (this != &other) {
+Request	&Request::operator=(Request const &other) 
+{
+	if (this != &other) 
+	{
 		this->method_ = other.method_;
 		this->uri_ = other.uri_;
 		this->query_ = other.query_;
@@ -52,6 +53,43 @@ Request	&Request::operator=(Request const &other) {
 	}
 	return (*this);
 }
+
+
+std::string const	&Request::getMethod(void) const 
+{ 
+	return (this->method_); 
+}
+
+std::string const	&Request::getUri(void) const 
+{ 
+	return (this->uri_); 
+}
+
+std::string const	&Request::getQuery(void) const 
+{ 
+	return (this->query_); 
+}
+
+std::string const	&Request::getVersion(void) const 
+{ 
+	return (this->version_); 
+}
+
+std::string const 	&Request::getBody(void)	const 
+{ 
+	return (this->body_); 
+}
+
+bool		const	&Request::getCGI(void) const 
+{ 
+	return (this->cgi_); 
+}
+
+std::map<std::string, std::string> const &Request::getHeader(void) const
+{ 
+	return (this->header_); 
+}
+
 
 void	Request::display() {
 
@@ -67,7 +105,7 @@ void	Request::display() {
 	std::cout << "CGI : " << this->cgi_ << std::endl;
 }
 
-std::string	Request::findMethod(std::string &request) {
+std::string	Request::findMethod(std::string const &request) {
 	
 	std::string	method;
 
@@ -81,7 +119,7 @@ std::string	Request::findMethod(std::string &request) {
 	return (method);
 }
 
-std::string Request::findFullUri(std::string &request) {
+std::string Request::findFullUri(std::string const &request) {
 
 	std::string	requestLine;
 	std::string fullUri;
@@ -103,7 +141,7 @@ std::string Request::findFullUri(std::string &request) {
 	return (fullUri);
 }
 
-std::string	Request::findUri(std::string &request) {
+std::string	Request::findUri(std::string const &request) {
 
 	std::string fullUri = findFullUri(request);
 	std::string	uri;
@@ -116,7 +154,7 @@ std::string	Request::findUri(std::string &request) {
 	return (uri);
 }
 
-std::string Request::findQuery(std::string &request) {
+std::string Request::findQuery(std::string const &request) {
 	
 	std::string fullUri = findFullUri(request);
 	std::string	query;
@@ -129,7 +167,7 @@ std::string Request::findQuery(std::string &request) {
 	return (query);
 }
 
-std::string	Request::findVersion(std::string &request) {
+std::string	Request::findVersion(std::string const &request) {
 
 	std::string	version;
 	
@@ -149,7 +187,7 @@ std::string	Request::findVersion(std::string &request) {
 	return (version);
 }
 
-std::map<std::string, std::string>	Request::findHeader(std::string &request) {
+std::map<std::string, std::string>	Request::findHeader(std::string const &request) {
 
 	std::map<std::string, std::string>	header;
 
@@ -182,7 +220,7 @@ std::map<std::string, std::string>	Request::findHeader(std::string &request) {
 	return (header);
 }
 
-std::string	Request::findBody(std::string &request) {
+std::string	Request::findBody(std::string const &request) {
 
 	std::string	body;
 
@@ -194,7 +232,7 @@ std::string	Request::findBody(std::string &request) {
 	return (body);
 }
 
-bool	Request::findCGI(std::string &request) {
+bool	Request::findCGI(std::string const &request) {
 	
 	size_t	pos = request.find(".py");
 	if (pos != std::string::npos)

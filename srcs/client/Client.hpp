@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:05 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/02/26 15:28:31 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 15:39:00 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,39 +44,76 @@ enum ClientState {
 	CLOSED
 };
 
-class Client {
+// class Client {
 
-	public:
-		Client(int fd, int port);
-		~Client();
+// 	public:
+// 		Client(int fd, int port);
+// 		~Client();
 	
-		int const			&getFd(void)			const		{ return (this->clientFd_); };
-		int const			&getPort(void)			const		{ return (this->port_); };
-		size_t const		&getBytesSent(void)		const		{ return (this->bytesSent_); };
-		std::string	const	&getRequestRaw(void)	const 		{ return (this->requestBuffer_); };
-		std::string	const	getResponse(void)		const		{ return (this->responseBuffer_); };
-		ClientState	const	&getState(void)			const		{ return (this->state_); };
-		Request const		&getRequestParsed(void)	const		{ return (this->requestParsed_); };
+// 		int const			&getFd(void)			const		{ return (this->clientFd_); };
+// 		int const			&getPort(void)			const		{ return (this->port_); };
+// 		size_t const		&getBytesSent(void)		const		{ return (this->bytesSent_); };
+// 		std::string	const	&getRequestRaw(void)	const 		{ return (this->requestBuffer_); };
+// 		std::string	const	getResponse(void)		const		{ return (this->responseBuffer_); };
+// 		ClientState	const	&getState(void)			const		{ return (this->state_); };
+// 		Request const		&getRequestParsed(void)	const		{ return (this->requestParsed_); };
 
-		void				setState(ClientState state)			{ this->state_ = state; };
-		void				setBytesSent(int bytes)				{ this->bytesSent_ = bytes; };
-		void				setRequestParsed(Request request)	{ this->requestParsed_ = request; };
-		void				setResponse(std::string	response)	{ this->responseBuffer_ = response; };
+// 		void				setState(ClientState state)			{ this->state_ = state; };
+// 		void				setBytesSent(int bytes)				{ this->bytesSent_ = bytes; };
+// 		void				setRequestParsed(Request request)	{ this->requestParsed_ = request; };
+// 		void				setResponse(std::string	response)	{ this->responseBuffer_ = response; };
 
-		void				appendRequest(char *str, int size)	{ this->requestBuffer_.append(str, size); };
+// 		void				appendRequest(char *str, int size)	{ this->requestBuffer_.append(str, size); };
 
-	private:
-		Client();
-		Client(Client const &other);
-		Client	&operator=(Client const &other);
+// 	private:
+// 		Client();
+// 		Client(Client const &other);
+// 		Client	&operator=(Client const &other);
 
-		int			clientFd_;
-		int			port_;
-		size_t		bytesSent_;
-		std::string	requestBuffer_;
-		std::string	responseBuffer_;
-		ClientState	state_;
-		Request		requestParsed_;
+// 		int			clientFd_;
+// 		int			port_;
+// 		size_t		bytesSent_;
+// 		std::string	requestBuffer_;
+// 		std::string	responseBuffer_;
+// 		ClientState	state_;
+// 		Request		requestParsed_;
+// };
+
+class Client {
+public:
+    Client(int fd, int port);
+
+    ~Client();
+
+    int getFd() const;
+    int getPort() const;
+    size_t getBytesSent() const;
+    ClientState getState() const;
+
+    const std::string &getRequestRaw() const;
+    const std::string &getResponse() const;
+    const Request &getRequestParsed() const;
+
+    void setState(ClientState state);
+    void setBytesSent(size_t bytes);
+    void setRequestParsed(const Request &request);
+    void setResponse(const std::string &response);
+
+    void appendRequest(const char* data, size_t size);
+
+private:
+    Client(Client const &other);
+    Client& operator=(Client const &other);
+
+    int clientFd_;
+    int port_;
+    size_t bytesSent_;
+
+    std::string requestBuffer_;
+    std::string responseBuffer_;
+
+    ClientState state_;
+    Request requestParsed_;
 };
 
 #endif
