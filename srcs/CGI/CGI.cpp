@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 17:07:57 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/05 16:37:26 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
 
     ConfigResolver::print(resolvedConfig);
     // Check if body size it too big
-    if (resolvedConfig.max_size_body_ < request.getBody().size())
+    if (!request.getUri().compare("/create_file.py") && resolvedConfig.max_size_body_ < request.getBody().size())
         return (sendError(413, resolvedConfig, version));
 	// Check if script exists
     struct stat stats;
