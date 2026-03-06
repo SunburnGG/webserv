@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/05 12:19:07 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/06 16:38:36 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,7 @@
 
 # define MAX_CONNECTIONS 10
 # define BUFFER_SIZE 4096
+# define DEBUG 0
 
 extern volatile sig_atomic_t g_running;
 

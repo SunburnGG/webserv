@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/04 16:48:46 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/06 17:08:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,8 +30,9 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	}
 	
 	// Default page
-	std::string uri = request.getUri();
-	if (uri == "/") {
+	std::string	uri = request.getUri();
+	size_t pos = uri.find_last_of('/');
+	if (uri[pos + 1] == '\0') {
 		handleDefault(version, config);
 		return ;
 	}
@@ -159,6 +160,7 @@ void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
 	std::vector<std::string>	index = config.index_files_;
 	struct stat					stats;
 
+	ConfigResolver::print(config);
 	// Looking through given indexes
 	std::string	customIndex;
 	if (!index.empty()) {
@@ -170,29 +172,21 @@ void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
 			}
 		}
 	}
-
+	// If none of the indexes work, using first index to send an error
 	// Default page
-	std::string defaultIndex = "./www/index/index.html";
+	std::vector<std::string>::iterator it = index.begin();
+	std::string defaultIndex = root + *it;
 
 	// Default page Not Found
 	std::map<int, std::string>	error = config.error_page_;
 	if (stat(defaultIndex.c_str(), &stats) == -1) {
-		if (error.count(404) && stat(error[404].c_str(), &stats) != -1 && access(error[404].c_str(), R_OK) != -1)
-			this->response_ = buildResponse(version, 404, "text/html", readFile(config.error_page_[404]));
-		else	
-			this->response_ = buildResponse(version, 404, "text/html", readFile("./www/errors/404_default.html"));
-		return ;
+		this->response_ = sendError(404, config, version);
 	}
 
 	// Default page not readable
 	if (access(defaultIndex.c_str(), R_OK) == -1) {
-		if (error.count(403) && stat(error[403].c_str(), &stats) != -1 && access(error[403].c_str(), R_OK) != -1)
-			this->response_ = buildResponse(version, 403, "text/html", readFile(config.error_page_[403]));
-		else	
-			this->response_ = buildResponse(version, 403, "text/html", readFile("./www/errors/403_default.html"));
+		this->response_ = sendError(403, config, version);
 		return ;
 	}
-
-	this->response_ = buildResponse(version, 200, "text/html", readFile(defaultIndex));
 	return ;
 }

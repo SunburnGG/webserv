@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/05 21:56:13 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/06 16:40:11 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,6 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
     std::string fullPath = "./www" + request.getUri();
     char        **envp	 = buildEnv(request);
 
-    ConfigResolver::print(resolvedConfig);
     // Check if body size it too big
     if (!request.getUri().compare("/create_file.py") && resolvedConfig.max_size_body_ < request.getBody().size())
         return (sendError(413, resolvedConfig, version));
