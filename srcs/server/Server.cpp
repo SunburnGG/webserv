@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/06 16:47:16 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/06 18:17:51 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 
 Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_() {
 	
+	std::cout << "Webserv: Initialization..." << std::endl;
 	// Fills portIsConfig map
 	const std::vector<ServerConfig> &serverBlocks = config.getServer();
 	for (size_t i = 0; i < serverBlocks.size(); ++i) {
@@ -415,6 +416,7 @@ void Server::removeClient(int fd)  {
 void	Server::run() {
 	
 	// Request loop
+	std::cout << "Webserv: Ready" << std::endl;
 	while (g_running) {
 
 		// Poll
@@ -488,13 +490,13 @@ void	Server::run() {
 
 void Server::shutdown()
 {
-    for (size_t i = 0; i < pollFds_.size(); ++i)
-	{
-		if (pollFds_[i].fd)
-        	close(pollFds_[i].fd);
-	}
+    // for (size_t i = 0; i < pollFds_.size(); ++i)
+	// {
+	// 	if (pollFds_[i].fd)
+    //     	close(pollFds_[i].fd);
+	// }
 
-    pollFds_.clear();
-	std::cout << std::endl;
+    // pollFds_.clear();
+	// std::cout << std::endl;
 	std::cout << "Shutdown executed" << std::endl;
 }

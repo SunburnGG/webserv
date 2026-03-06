@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/06 17:19:44 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/06 20:11:55 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
     else
         result.root_ = server.getRoot();
 
-    if (location && location->getIndexFiles().empty())
+    if (location && !location->getIndexFiles().empty())
         result.index_files_ = location->getIndexFiles();
     else
         result.index_files_ = server.getIndexFiles();

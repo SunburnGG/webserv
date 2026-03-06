@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/06 17:08:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/06 20:12:20 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -160,7 +160,6 @@ void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
 	std::vector<std::string>	index = config.index_files_;
 	struct stat					stats;
 
-	ConfigResolver::print(config);
 	// Looking through given indexes
 	std::string	customIndex;
 	if (!index.empty()) {
@@ -172,21 +171,8 @@ void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
 			}
 		}
 	}
-	// If none of the indexes work, using first index to send an error
-	// Default page
-	std::vector<std::string>::iterator it = index.begin();
-	std::string defaultIndex = root + *it;
+	// If none of the indexes work, send an error
+	this->response_ = sendError(404, config, version);
 
-	// Default page Not Found
-	std::map<int, std::string>	error = config.error_page_;
-	if (stat(defaultIndex.c_str(), &stats) == -1) {
-		this->response_ = sendError(404, config, version);
-	}
-
-	// Default page not readable
-	if (access(defaultIndex.c_str(), R_OK) == -1) {
-		this->response_ = sendError(403, config, version);
-		return ;
-	}
 	return ;
 }
