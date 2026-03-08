@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   LocationConfig.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/06 17:16:37 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/08 17:18:33 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "LocationConfig.hpp"
 
-LocationConfig::LocationConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_()
+LocationConfig::LocationConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_(1000000)
 {
     return ;
 }

@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   ServerConfig.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/18 15:23:32 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/04 17:10:42 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/08 17:18:55 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ServerConfig.hpp"
 
-ServerConfig::ServerConfig() : max_size_body_()
+ServerConfig::ServerConfig() : max_size_body_(1000000)
 {
     return ;
 }
