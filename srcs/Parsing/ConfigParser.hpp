@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.hpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 11:22:46 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/26 14:16:34 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 12:53:22 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,6 @@ class ConfigParser
 				if (servers_[i].listenOn(port))
 					return (&servers_[i]);
 			}
-			// return (NULL);
 			throw std::runtime_error("No matching server found in config file");
 		}
 };

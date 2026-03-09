@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/08 22:35:48 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 12:53:30 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,8 +114,6 @@ std::string	Request::findMethod(std::string const &request) {
 		throw InvalidRequest();
 
 	method = request.substr(0, end);
-	// if (method != "GET" && method != "POST" && method != "DELETE")
-	// 	throw UnknownMethodException();
 	return (method);
 }
 

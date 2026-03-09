@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 02:10:26 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 12:55:24 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,49 +50,6 @@
 # define MAGENTA "\033[0;35m"
 
 extern volatile sig_atomic_t g_running;
-
-// ServerConfig sert juste de stockage pour la data
-// class ServerConfig {
-
-// 	public:
-// 		ServerConfig(std::vector<int> &listen) { this->listen_ = listen; };
-// 		ServerConfig(ServerConfig const &other) { if (this != &other){*this = other;} };
-// 		ServerConfig	&operator=(ServerConfig const &other) { if (this != &other){this->listen_ = other.listen_;} return(*this); };
-// 		~ServerConfig() {};
-
-// 		std::vector<int> const	&getListen() const { return(this->listen_); };
-// 		void					setListen(std::vector<int> &listen) { this->listen_ = listen; };
-
-// 	private:
-// 		ServerConfig();
-
-// 		std::vector<int> listen_;
-// 		// std::string server_name_;
-// 		// std::string root_;
-// 		// size_t max_size_;
-// 		// std::vector<Location> locations_;
-// 		// std::map<int, std::string> error_pages_;
-// };
-
-// // Config va faire le parsing pour creer un objet ServerConfig par "server bloc"
-// class Config {
-	
-// 	public:
-// 		Config();
-// 		Config(std::string &path);
-// 		Config(Config const &other);
-// 		Config	&operator=(Config const &other);
-// 		~Config();
-
-// 		std::vector<ServerConfig> const	&getServerConfig() const { return(this->serverConfig_); };
-	
-// 		// const std::vector<ServerConfig> &getServer() const;
-	
-// 	private:
-
-// 		std::vector<ServerConfig>	serverConfig_;
-		
-// };
 
 // Server va creer les sockets, bind, listen, accept...
 class Server
