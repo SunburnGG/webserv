@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/05 15:50:27 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/08 22:33:17 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ class	Request {
 		std::string const	&getQuery(void)		const;
 		std::string const	&getVersion(void)	const;
 		std::string const 	&getBody(void)		const;
-		bool		const	&getCGI(void)		const;
+		std::string	const	&getCGI(void)		const;
 		std::map<std::string, std::string> 		const &getHeader(void) const;
 
 		class	IsEmptyException : public std::exception {
@@ -61,7 +61,7 @@ class	Request {
 		};		
 		
 	private:
-		bool		findCGI(std::string const &request);
+		std::string	findCGI(std::string const &request);
 		std::string	findMethod(std::string const &request);
 		std::string findFullUri(std::string const &request);
 		std::string	findUri(std::string const &request);
@@ -76,7 +76,7 @@ class	Request {
 		std::string	version_;
 		std::map<std::string, std::string>	header_;
 		std::string	body_;
-		bool		cgi_;
+		std::string	cgi_;
 
 };
 

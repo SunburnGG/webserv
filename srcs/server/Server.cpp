@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/06 18:17:51 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 02:52:03 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_() {
 	
-	std::cout << "Webserv: Initialization..." << std::endl;
+	std::cout << GREEN << "Webserv: Initialization..." << std::endl;
 	// Fills portIsConfig map
 	const std::vector<ServerConfig> &serverBlocks = config.getServer();
 	for (size_t i = 0; i < serverBlocks.size(); ++i) {
@@ -46,7 +46,7 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 		if (socketFd == -1)
 			throw SocketCreateFailure();
 		if (DEBUG)
-			std::cout << "Created socket fd : " << socketFd << std::endl;
+			std::cout << YELLOW << "Created socket fd : " << socketFd << std::endl;
 		
 		// Make socket non blocking
 		status = fcntl(socketFd, F_SETFL, O_NONBLOCK);
@@ -64,16 +64,16 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 		if (status == -1)
 			throw SocketBindFailure();
 		if (DEBUG)
-			std::cout << "Socket fd : " << socketFd << " is bound to port : " << port << std::endl;
+			std::cout << YELLOW << "Socket fd : " << socketFd << " is bound to port : " << port << std::endl;
 
 		// Make socket listen its port
 		status = listen(socketFd, MAX_CONNECTIONS);
 		if (status == -1)
 			throw SocketListenFailure();
 		if (DEBUG)
-			std::cout << "Socket fd : " << socketFd << " is listening on port : " << port << std::endl;
+			std::cout << YELLOW << "Socket fd : " << socketFd << " is listening on port : " << port << std::endl;
 		else
-			std::cout << "Webserv: Listening on port: " << port << std::endl;
+			std::cout << GREEN << "Webserv: Listening on port: " << port << std::endl;
 
 		// Filling socketIsPort map
 		this->socketIsPort_[socketFd] = port;
@@ -126,7 +126,7 @@ void	Server::addFdPoll(int fd)
 	pollFd.revents = 0;
 	this->pollFds_.push_back(pollFd);
 	if (DEBUG)
-		std::cout << "Added fd : " << fd << " to poll" << std::endl;
+		std::cout << BLUE << "Added fd : " << fd << " to poll" << std::endl;
 }
 
 // void	Server::delFdPoll(int fd) {
@@ -147,7 +147,7 @@ void	Server::delFdPoll(int fd)
             pollFds_[i] = pollFds_.back();
             pollFds_.pop_back();
 			if (DEBUG)
-				std::cout << "Deleted fd : " << fd << " to poll" << std::endl;
+				std::cout << BLUE << "Deleted fd : " << fd << " to poll" << std::endl;
             return;
         }
     }
@@ -169,8 +169,8 @@ int		Server::acceptClient(int fd) {
 
 	int	port = this->socketIsPort_[fd];
 	if (DEBUG) {
-		std::cout << "New connection in port : " << port << std::endl;
-		std::cout << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
+		std::cout << CYAN << "New connection in port : " << port << std::endl;
+		std::cout << CYAN << "Created client fd : " << clientFd << " connected on port : " << port << std::endl;
 	}
 	return (clientFd);
 }
@@ -212,7 +212,7 @@ void	Server::closeClient(int clientFd)
 	if (close(clientFd) == -1)
 		throw CloseFailure();
 	if (DEBUG)
-		std::cout << "Closed socket fd : " << clientFd << std::endl;
+		std::cout << YELLOW << "Closed socket fd : " << clientFd << std::endl;
 }
 
 
@@ -239,7 +239,7 @@ void	Server::handleResponse(Client *client) {
 	if (bytes_sent == -1)
 		throw SendFailure();
 	if (DEBUG)
-		std::cout << "Sent " << bytes_sent << " bytes to client fd : " << clientFd << std::endl;
+		std::cout << CYAN << "Sent " << bytes_sent << " bytes to client fd : " << clientFd << std::endl;
 
 	// Counting bytes sent
 	if (bytes_sent > 0)
@@ -254,11 +254,11 @@ void	Server::handleResponse(Client *client) {
 		// delete clients_[clientFd];
 		// clients_.erase(clientFd);
 		if (DEBUG)
-			std::cout << "Delete Client Fd : " << clientFd << std::endl;
-		else {
-			size_t pos = response.find("\r\n");
-			std::cout << "Webserv: Response: " << response.substr(0, pos) << std::endl;
-		}
+			std::cout << CYAN << "Delete Client Fd : " << clientFd << std::endl;
+		// else {
+		size_t pos = response.find("\r\n");
+		std::cout << MAGENTA << "Webserv: Response: " << response.substr(0, pos) << std::endl;
+		// }
 	}
 }
 
@@ -267,20 +267,23 @@ void	Server::parseRequest(Client *client) {
 	std::string	raw = client->getRequestRaw();
 	Request		parsedRequest(raw);
 
-	if (DEBUG)
-		std::cout << "Request : " << raw << std::endl;
-	else {
+	// if (DEBUG)
+		// std::cout << "Request : " << raw << std::endl;
+	// else {
 		size_t pos = raw.find("\r\n");
-		std::cout << "Webserv: Request : " << raw.substr(0, pos) << std::endl;
-	}
+		std::cout << CYAN << "Webserv: Request : " << raw.substr(0, pos) << std::endl;
+	// }
 	client->setRequestParsed(parsedRequest);
 }
 
-bool	Server::isCGI(Client *client) {
+bool	Server::isCGI(Client *client, ResolvedConfig &config) {
 	
-	Request request = client->getRequestParsed();
+	Request 							request = client->getRequestParsed();
+	std::map<std::string, std::string>	cgi = config.CGI_;
+	std::string							cgiType = request.getCGI();
 
-	if (request.getCGI() && request.getUri().find(".py\0") != std::string::npos)
+	std::map<std::string, std::string>::iterator pos = cgi.find(cgiType);
+	if (pos != cgi.end())
 		return (true);
 	return (false);
 }
@@ -294,8 +297,8 @@ bool	Server::createResponse(Client *client, ResolvedConfig &resolvedConfig) {
 	if (response.getResponse().empty())
 		return (false);
 	client->setResponse(response.getResponse());
-	if (DEBUG)
-		std::cout << response.getResponse() << std::endl;
+	// if (DEBUG)
+		// std::cout << response.getResponse() << std::endl;
 	return (true);
 }
 
@@ -335,8 +338,8 @@ bool	Server::isRequestComplete(std::string &request) {
 
 void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	
-	if (DEBUG)
-		std::cout << "Handle request fd : " << pollFd.fd << std::endl;
+	// if (DEBUG)
+		// std::cout << "Handle request fd : " << pollFd.fd << std::endl;
 	
 	char	buffer[BUFFER_SIZE];
 	int		clientFd = client->getFd();
@@ -344,12 +347,12 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	// Reading request from client
 	int bytes_read = recv(clientFd, buffer, BUFFER_SIZE, 0);
 	if (DEBUG)
-		std::cout << "Read " << bytes_read << " bytes from client fd : " << clientFd << std::endl; 
+		std::cout << CYAN << "Read " << bytes_read << " bytes from client fd : " << clientFd << std::endl; 
 
 	// Clean if error or skip if chunked
 	if (bytes_read < 0) {
 		if (DEBUG)
-			std::cout << "Client fd : " << clientFd << " closed connection" << std::endl;
+			std::cout << CYAN << "Client fd : " << clientFd << " closed connection" << std::endl;
 		removeClient(clientFd);
 		// closeClient(clientFd);
 		// delFdPoll(clientFd);
@@ -379,8 +382,8 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	if (isRequestComplete(request)) {
 		parseRequest(client);
 		ResolvedConfig resolvedConfig = findResolved(client);
-		if (isCGI(client)) {
-			std::cout << "Webserv: Handling CGI" << std::endl;
+		if (isCGI(client, resolvedConfig)) {
+			std::cout << GREEN << "Webserv: Handling CGI" << std::endl;
 			client->setResponse(CGI::doCGI(client, resolvedConfig));
 		}
 		else {
@@ -401,7 +404,7 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 void Server::removeClient(int fd)  {
 
 	if (DEBUG)
-   		std::cout << "Removing client fd : " << fd << std::endl;
+   		std::cout << CYAN << "Removing client fd : " << fd << std::endl;
 
 	delFdPoll(fd);
     if (close(fd) == -1)
@@ -416,14 +419,17 @@ void Server::removeClient(int fd)  {
 void	Server::run() {
 	
 	// Request loop
-	std::cout << "Webserv: Ready" << std::endl;
+	std::cout << GREEN << "Webserv: Ready" << std::endl;
 	while (g_running) {
 
 		// Poll
 		int status = poll(pollFds_.data(), pollFds_.size(), -1); // -1 makes poll wait until there is an event in a fd
-		if (status == -1)
-			throw PollFailure();
-		
+		if (status == -1) {
+			if (!g_running)
+				shutdown();
+			else
+				throw PollFailure();
+		}
 		// Looking through every fds to see in which fd an event occured
 		for (size_t i = 0; i < pollFds_.size(); ++i) 
 		{
@@ -473,9 +479,6 @@ void	Server::run() {
 			}
 		}
 	}
-	std::cout << std::endl;
-	std::cout << "Shutdown executed" << std::endl;
-	// shutdown();
 }
 
 // Je parcours tous les pollFds en boucle en attendant un event
@@ -498,5 +501,9 @@ void Server::shutdown()
 
     // pollFds_.clear();
 	// std::cout << std::endl;
-	std::cout << "Shutdown executed" << std::endl;
+	for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
+		close(it->first);
+		delete it->second;
+	}
+	std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
 }

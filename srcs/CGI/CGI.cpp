@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/06 16:40:11 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/08 23:31:16 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,9 +18,10 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
     std::string version	 = request.getVersion();
     std::string fullPath = "./www" + request.getUri();
     char        **envp	 = buildEnv(request);
+    std::string cgi      = request.getCGI();
 
     // Check if body size it too big
-    if (!request.getUri().compare("/create_file.py") && resolvedConfig.max_size_body_ < request.getBody().size())
+    if ((!request.getUri().compare("/create_file.py") || !request.getUri().compare("/upload.py")) && resolvedConfig.max_size_body_ < request.getBody().size())
         return (sendError(413, resolvedConfig, version));
 	// Check if script exists
     struct stat stats;
@@ -49,16 +50,16 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
         close(childFd[1]);
 
         char *argv[3];
-        std::string pyPath = "/usr/bin/python3";
-        argv[0] = new char [pyPath.size() + 1];
+        std::string path = resolvedConfig.CGI_[cgi].substr(1, resolvedConfig.CGI_[cgi].size() - 1);
+        argv[0] = new char [path.size() + 1];
         argv[1] = new char [fullPath.size() + 1];
-        argv[0] = strcpy(argv[0], pyPath.c_str());
+        argv[0] = strcpy(argv[0], path.c_str());
         argv[1] = strcpy(argv[1], fullPath.c_str());
         argv[2] = NULL;
 
         execve(argv[0], argv, envp);
+        delete argv[1];
 		delete argv[0];
-		delete argv[1];
         CGI::deleteEnv(envp);
     }
     std::string response;
@@ -151,7 +152,7 @@ void    CGI::deleteEnv(char **envp) {
     
     int i = 0;
     while (envp[i] != NULL) {
-        delete envp[i];
+        delete [] envp[i];
         ++i;
     }
     delete [] envp;

@@ -61,7 +61,6 @@ html_content = f"""
 <body>
     <div class="container">
 				<h2> {value} </h2>
-				<a href="/">Back home</a>
     </div>
 </body>
 </html>

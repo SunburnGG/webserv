@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/06 20:12:20 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 02:50:52 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,8 +32,8 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	// Default page
 	std::string	uri = request.getUri();
 	size_t pos = uri.find_last_of('/');
-	if (uri[pos + 1] == '\0') {
-		handleDefault(version, config);
+	if (pos == uri.size() - 1) {
+		handleDefault(version, uri, config);
 		return ;
 	}
 
@@ -43,7 +43,21 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		return ;
 	}
 
-	std::string	path = config.root_ + uri;
+	std::string	path = config.root_ + uri.substr(1);
+	// Auto Index
+	if (config.auto_index_) {
+		std::string newPath = config.root_ ;
+		DIR *dir = opendir(newPath.c_str());
+		if (!dir) {
+			std::cout << "aid" << std::endl;
+			this->response_ = sendError(404, config, version);
+			return ;
+		}
+		this->response_ = buildResponse(version, 200, "text/html", autoIndex(newPath, dir, config));
+		closedir(dir);
+		return ;
+	}
+
 	// Not Found
 	if (stat(path.c_str(), &stats) == -1) {
 		this->response_ = sendError(404, config, version);
@@ -154,7 +168,7 @@ std::string	Response::buildResponse(std::string version, int statusCode, std::st
 	return (response.str());	
 }
 
-void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
+void	Response::handleDefault(std::string &version, std::string &uri, ResolvedConfig &config) {
 
 	std::string					root = config.root_;
 	std::vector<std::string>	index = config.index_files_;
@@ -171,8 +185,76 @@ void	Response::handleDefault(std::string &version, ResolvedConfig &config) {
 			}
 		}
 	}
-	// If none of the indexes work, send an error
-	this->response_ = sendError(404, config, version);
-
+	// Directories
+	if (config.path_.empty()) {
+		uri = "." + uri;
+		DIR *dir = opendir((uri).c_str());
+		if (!dir) {
+			this->response_ = sendError(404, config, version);
+			return ;
+		}
+		this->response_ = buildResponse(version, 200, "text/html", autoIndex(uri, dir, config));
+		closedir(dir);
+	}
+	else
+		this->response_ = sendError(404, config, version);
 	return ;
+}
+
+std::string	Response::autoIndex(std::string &path, DIR *dir, ResolvedConfig &config) {
+
+	std::string					autoIndex;
+	struct dirent				*entry;
+    std::vector<std::string>	dirs;
+    std::vector<std::string>	files;
+
+	// Read directory
+    while ((entry = readdir(dir)) != NULL) {
+		struct stat st;
+        std::string name = entry->d_name;
+
+		// Skip "."
+        if (name == ".")
+            continue;
+
+        std::string fullPath = path + "/" + name;
+        if (stat(fullPath.c_str(), &st) != 0)
+            continue;
+        if (S_ISDIR(st.st_mode))
+            dirs.push_back(name);
+        else
+            files.push_back(name);
+    }
+
+    // Sort
+    std::sort(dirs.begin(), dirs.end());
+    std::sort(files.begin(), files.end());
+
+	// Create HTML page
+    autoIndex = "<html><head><title>Index of " + path + "</title></head>";
+    autoIndex += "<body>";
+    autoIndex += "<h1>Index of " + path + "</h1>";
+    autoIndex += "<ul>";
+	
+    // Add ".." if not root
+    if (path == "./www/list/" || path == "./www/list")
+        autoIndex += "<li><a href=\"/\">..</a></li>";
+	else
+		autoIndex += "<li><a href=\"..\">..</a></li>";
+
+    // Handle directories
+    for (size_t i = 1; i < dirs.size(); ++i) {
+        std::string name = dirs[i];
+		if (config.auto_index_)
+        	autoIndex += "<li><a href=\"" + path + "/" + name + "/\">" + name + "/</a></li>";
+		else
+			autoIndex += "<li><a href=\"" + name + "/\">" + name + "/</a></li>";
+    }
+
+    // Handle files
+    for (size_t i = 0; i < files.size(); ++i)
+        autoIndex += "<li>" + files[i] + "</li>";
+
+    autoIndex += "</ul></body></html>";
+    return (autoIndex);
 }

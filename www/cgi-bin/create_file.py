@@ -64,7 +64,7 @@ html_content = f"""
 </head>
 <body>
     <div class="container">
-        {value}
+				<h2> {value} </h2>
     </div>
 </body>
 </html>

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/02 18:09:44 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 01:12:42 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,7 @@
 # include <sys/syscall.h>
 # include <sys/types.h>
 # include <sys/stat.h>
+# include <dirent.h>
 # include <fstream>
 
 class Response {
@@ -40,7 +41,8 @@ class Response {
 		bool		allowedMethod(std::string const &method, std::vector<std::string> &configMethod);
 		std::string	getContentType(std::string path);
 		std::string	buildResponse(std::string version, int statusCode, std::string redirectPath);
-		void		handleDefault(std::string &version, ResolvedConfig &config);
+		void		handleDefault(std::string &version, std::string &uri, ResolvedConfig &config);
+		std::string	autoIndex(std::string &path, DIR *dir, ResolvedConfig &config);
 
 		std::string	response_;
 		

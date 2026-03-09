@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/08 17:26:59 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/09 02:10:26 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,15 @@
 # define MAX_CONNECTIONS 10
 # define BUFFER_SIZE 4096
 # define DEBUG 0
+
+# define RESET   "\033[0m"
+# define RED     "\033[0;31m"
+# define GREEN   "\033[1;32m"
+# define LGREEN	 "\033[0;32m"
+# define YELLOW  "\033[0;33m"
+# define BLUE    "\033[0;34m"
+# define CYAN    "\033[0;36m"
+# define MAGENTA "\033[0;35m"
 
 extern volatile sig_atomic_t g_running;
 
@@ -186,7 +195,7 @@ class Server
 
 		void	handleResponse(Client *client);
 		bool	createResponse(Client *client, ResolvedConfig &resolvedConfig);
-		bool	isCGI(Client *client);
+		bool	isCGI(Client *client, ResolvedConfig &config);
 
 		ResolvedConfig	findResolved(Client *client);
 

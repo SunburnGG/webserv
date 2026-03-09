@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/05 15:50:15 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/08 22:35:48 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,7 @@ std::string const 	&Request::getBody(void)	const
 	return (this->body_); 
 }
 
-bool		const	&Request::getCGI(void) const 
+std::string	const	&Request::getCGI(void) const 
 { 
 	return (this->cgi_); 
 }
@@ -232,10 +232,13 @@ std::string	Request::findBody(std::string const &request) {
 	return (body);
 }
 
-bool	Request::findCGI(std::string const &request) {
+std::string	Request::findCGI(std::string const &request) {
 	
-	size_t	pos = request.find(".py");
-	if (pos != std::string::npos)
-		return (true);
-	return (false);
+	std::string	cgiType;
+	std::string	uri = findUri(request);
+	size_t		end = uri.find_last_of('.');
+
+	if (end != std::string::npos)
+		cgiType = uri.substr(end);
+	return (cgiType);
 }
