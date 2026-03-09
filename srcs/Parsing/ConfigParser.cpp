@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/27 17:58:13 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/09 16:23:03 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,6 +151,7 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     if (directive == "root")
     {
         location.setRoot(collectToken());
+		std::cout << "test ::" << location.getRoot() << std::endl;
         if (location.getRoot()[0] != '.')
             throw std::runtime_error("Missing '.' in path in location block");
         expect(";");

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/08 22:33:17 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 17:20:49 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@ class	Request {
 		void	display();
 
 		std::string const	&getMethod(void)	const;
+		std::string const	&getFullUri(void)	const;
 		std::string const	&getUri(void)		const;
 		std::string const	&getQuery(void)		const;
 		std::string const	&getVersion(void)	const;
@@ -71,6 +72,7 @@ class	Request {
 		std::map<std::string, std::string>	findHeader(std::string const &request);
 
 		std::string	method_;
+		std::string fullUri_;
 		std::string	uri_;
 		std::string query_;
 		std::string	version_;

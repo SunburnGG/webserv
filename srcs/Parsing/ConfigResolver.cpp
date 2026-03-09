@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/09 15:05:49 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 17:14:58 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,8 @@ ConfigResolver &ConfigResolver::operator=(ConfigResolver const &other)
 ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const LocationConfig *location)
 {
     ResolvedConfig result;
+
+	// location->print();
 
     if (location && !location->getRoot().empty())
         result.root_ = location->getRoot();

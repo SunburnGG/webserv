@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 15:41:06 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 17:07:50 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,8 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	struct stat stats;
 	std::string	version = request.getVersion();
 
+	std::cout << request.getUri() << std::endl;
+	ConfigResolver::print(config);
 	// Not Allowed Method
 	if (!allowedMethod(request.getMethod(), config.methods_)) {
 		this->response_ = sendError(405, config, version);
@@ -111,6 +113,8 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		this->response_ = buildResponse(version, 204, "text/plain", "No Content");
 		return;
 	}
+
+	std::cout << path << std::endl;
 
 	// Not Found
 	if (stat(path.c_str(), &stats) == -1) {

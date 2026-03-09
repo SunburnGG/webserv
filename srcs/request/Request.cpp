@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 12:53:30 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/09 17:23:37 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@ Request::Request(std::string const &request) {
 		throw Request::IsEmptyException();
 
 	this->method_	= findMethod(request);
+	this->fullUri_	= findFullUri(request);
 	this->uri_		= findUri(request);
 	this->query_	= findQuery(request);
 	this->version_	= findVersion(request);
@@ -44,6 +45,7 @@ Request	&Request::operator=(Request const &other)
 	if (this != &other) 
 	{
 		this->method_ = other.method_;
+		this->fullUri_ = other.fullUri_;
 		this->uri_ = other.uri_;
 		this->query_ = other.query_;
 		this->version_ = other.version_;
@@ -58,6 +60,11 @@ Request	&Request::operator=(Request const &other)
 std::string const	&Request::getMethod(void) const 
 { 
 	return (this->method_); 
+}
+
+std::string const	&Request::getFullUri(void) const 
+{ 
+	return (this->fullUri_); 
 }
 
 std::string const	&Request::getUri(void) const 
@@ -139,16 +146,33 @@ std::string Request::findFullUri(std::string const &request) {
 	return (fullUri);
 }
 
+// std::string	Request::findUri(std::string const &request) {
+
+// 	std::string fullUri = findFullUri(request);
+// 	std::string	uri;
+
+// 	size_t posQuery = fullUri.find("?");
+// 	if (posQuery == std::string::npos) {
+// 		size_t pos = fullUri.find_last_of("/");
+// 		if (pos == std::string::npos)
+// 			return (fullUri);
+// 		return (fullUri.substr(pos));
+// 	}
+
+// 	uri = fullUri.substr(0, posQuery);
+// 	return (uri);
+// }
+
 std::string	Request::findUri(std::string const &request) {
 
 	std::string fullUri = findFullUri(request);
 	std::string	uri;
 
-	size_t pos = fullUri.find("?");
-	if (pos == std::string::npos)
-		return (fullUri);
+	size_t posQuery = fullUri.find("?");
+	if (posQuery == std::string::npos)
+			return (fullUri);
 
-	uri = fullUri.substr(0, pos);
+	uri = fullUri.substr(0, posQuery);
 	return (uri);
 }
 
