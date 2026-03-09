@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:06:12 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/02/26 14:17:41 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 15:06:07 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 # define CONFIGRESOLVER_HPP
 
 # include "ConfigParser.hpp"
+
+# define MAX_SIZE_BODY 100000
 
 struct ResolvedConfig
 {

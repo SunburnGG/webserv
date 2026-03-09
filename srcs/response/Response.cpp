@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 13:52:36 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 15:30:01 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,11 +59,14 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	}
 
 	if (request.getMethod() == "POST") {
+	
+		size_t		pos = path.find_last_of("/");
+		std::string realPath = path.substr(0, pos);
 
 		struct stat st;
 		// Create directory is doesnt exist
-		if (stat(config.root_.c_str(), &st) == -1) {
-			if (mkdir(config.root_.c_str(), 0755) != 0) {
+		if (stat(realPath.c_str(), &st) == -1) {
+			if (mkdir(realPath.c_str(), 0755) != 0) {
 				this->response_ = sendError(500, config, version);
 				return;
 			}
@@ -80,6 +83,33 @@ Response::Response(Request &request, ResolvedConfig &config) {
 
 		this->response_ = buildResponse(version, 201, "text/plain", "Created");
 		return;	
+	}
+
+	if (request.getMethod() == "DELETE") {
+
+		struct stat st;
+		std::string realPath = config.root_ + uri;
+		// Check if file exists
+		std::cout << realPath << std::endl;
+		if (stat(realPath.c_str(), &st) == -1) {
+			this->response_ = sendError(404, config, version);
+			return;
+		}
+
+		// Check if it's a file (optional but cleaner)
+		if (S_ISDIR(st.st_mode)) {
+			this->response_ = sendError(403, config, version);
+			return;
+		}
+
+		// Delete the file
+		if (remove(realPath.c_str()) != 0) {
+			this->response_ = sendError(500, config, version);
+			return;
+		}
+
+		this->response_ = buildResponse(version, 200, "text/plain", "Deleted");
+		return;
 	}
 
 	// Not Found

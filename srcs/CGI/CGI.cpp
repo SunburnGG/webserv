@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/08 23:31:16 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 15:24:22 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,9 +20,11 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
     char        **envp	 = buildEnv(request);
     std::string cgi      = request.getCGI();
 
+	request.display();
+	ConfigResolver::print(resolvedConfig);
     // Check if body size it too big
-    if ((!request.getUri().compare("/create_file.py") || !request.getUri().compare("/upload.py")) && resolvedConfig.max_size_body_ < request.getBody().size())
-        return (sendError(413, resolvedConfig, version));
+    if ((!request.getUri().compare(resolvedConfig.path_ + "/create_file.py") || !request.getUri().compare(resolvedConfig.path_ + "/upload.py")) && resolvedConfig.max_size_body_ < request.getBody().size())
+		return (sendError(413, resolvedConfig, version));
 	// Check if script exists
     struct stat stats;
     if (stat(fullPath.c_str(), &stats) == -1)

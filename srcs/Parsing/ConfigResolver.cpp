@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigResolver.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/08 17:18:13 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/09 15:05:49 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 # include "ConfigResolver.hpp"
 
-ResolvedConfig::ResolvedConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_(1000000) {};
+ResolvedConfig::ResolvedConfig() : auto_index_(false), redirect_enabled_(false), upload_enabled_(false), redirect_code_(0), max_size_body_() {};
     
 ConfigResolver::ConfigResolver()
 {
@@ -54,8 +54,10 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
     
     if (location && location->getMaxSizeBody() != 0)
         result.max_size_body_ = location->getMaxSizeBody();
-    else
+    else if (server.getMaxSizeBody() != 0)
         result.max_size_body_ = server.getMaxSizeBody();
+	else
+		result.max_size_body_ = MAX_SIZE_BODY;
 
     if (location && location->isAutoIndexEnabled())
         result.auto_index_ = location->isAutoIndexEnabled();
