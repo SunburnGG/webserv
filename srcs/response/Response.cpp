@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 15:30:01 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 15:41:06 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,7 +88,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	if (request.getMethod() == "DELETE") {
 
 		struct stat st;
-		std::string realPath = config.root_ + uri;
+		std::string realPath = config.root_ + uri.substr(1);
 		// Check if file exists
 		std::cout << realPath << std::endl;
 		if (stat(realPath.c_str(), &st) == -1) {
@@ -108,7 +108,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 			return;
 		}
 
-		this->response_ = buildResponse(version, 200, "text/plain", "Deleted");
+		this->response_ = buildResponse(version, 204, "text/plain", "No Content");
 		return;
 	}
 
