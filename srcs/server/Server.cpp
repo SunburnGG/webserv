@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 12:54:10 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/09 13:52:50 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -253,9 +253,6 @@ bool	Server::isRequestComplete(std::string &request) {
 	if (headerEnd == std::string::npos)
 		return (false);
 
-	if (request.compare(0, 3, "GET") == 0 || request.compare(0, 6, "DELETE") == 0)
-		return (true);
-
 	if (request.compare(0, 4, "POST") == 0) {
 		// Find Content-Lenght value to compare with body size
 		size_t	pos = request.find("Content-Length:");
@@ -276,6 +273,8 @@ bool	Server::isRequestComplete(std::string &request) {
 		if (request.size() >= headerEnd + 4 + contentLength)
 			return (true);
 	}
+	else
+		return (true);
 
 	return (false);
 }

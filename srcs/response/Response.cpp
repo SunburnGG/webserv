@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 02:50:52 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/09 13:52:36 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,30 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		this->response_ = buildResponse(version, 200, "text/html", autoIndex(newPath, dir, config));
 		closedir(dir);
 		return ;
+	}
+
+	if (request.getMethod() == "POST") {
+
+		struct stat st;
+		// Create directory is doesnt exist
+		if (stat(config.root_.c_str(), &st) == -1) {
+			if (mkdir(config.root_.c_str(), 0755) != 0) {
+				this->response_ = sendError(500, config, version);
+				return;
+			}
+		}
+
+		// Write in file the body
+		std::ofstream file(path.c_str());
+		if (!file.is_open()) {
+			this->response_ = sendError(500, config, version);
+			return;
+		}
+		file << request.getBody();
+		file.close();
+
+		this->response_ = buildResponse(version, 201, "text/plain", "Created");
+		return;	
 	}
 
 	// Not Found
