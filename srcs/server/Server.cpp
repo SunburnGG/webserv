@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:25:53 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:09:22 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -171,7 +171,14 @@ ResolvedConfig Server::findResolved(Client *client) {
 
 	// Find correct server block
 	ServerConfig	const *serverBlock = config_.findServer(client->getPort());
-	LocationConfig	const *location = serverBlock->findLocation(request.getFullUri());
+	// LocationConfig	const *location = serverBlock->findLocation(request.getFullUri());
+
+	LocationConfig	const *location = serverBlock->findLocation(request.getLocationPath());
+
+
+	// std::cout << "request getUri: " << request.getUri() << std::endl;
+	// std::cout << "request getFullUri: " << request.getFullUri() << std::endl;
+	std::cout << "request path: " << request.getLocationPath() << std::endl;
 	return (ConfigResolver::resolve(*serverBlock, location));
 }
 

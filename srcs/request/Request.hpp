@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.hpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:33:55 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:20:49 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:26:06 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,8 @@ class	Request {
 		~Request();
 
 		void	display();
+
+		std::string const 	&getLocationPath(void) const;
 
 		std::string const	&getMethod(void)	const;
 		std::string const	&getFullUri(void)	const;
@@ -69,6 +71,9 @@ class	Request {
 		std::string findQuery(std::string const &request);
 		std::string	findVersion(std::string const &request);
 		std::string	findBody(std::string const &request);
+
+		std::string findLocationPath(std::string const &request);
+		
 		std::map<std::string, std::string>	findHeader(std::string const &request);
 
 		std::string	method_;
@@ -79,6 +84,9 @@ class	Request {
 		std::map<std::string, std::string>	header_;
 		std::string	body_;
 		std::string	cgi_;
+
+
+		std::string location_path_;
 
 };
 

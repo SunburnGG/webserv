@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigResolver.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/09 17:14:58 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:18:04 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,6 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
 {
     ResolvedConfig result;
 
-	// location->print();
 
     if (location && !location->getRoot().empty())
         result.root_ = location->getRoot();

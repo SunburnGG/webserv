@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:23:37 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:15:50 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Request.hpp"
 
-Request::Request() : method_(), uri_(), query_(), version_(), header_(), body_(), cgi_() {
+Request::Request() : method_(), uri_(), query_(), version_(), header_(), body_(), cgi_(), location_path_() {
 }
 
 Request::Request(std::string const &request) {
@@ -28,6 +28,8 @@ Request::Request(std::string const &request) {
 	this->header_	= findHeader(request);
 	this->body_		= findBody(request);
 	this->cgi_		= findCGI(request);
+
+	this->location_path_ = findLocationPath(request);
 }
 
 Request::~Request() 
@@ -35,7 +37,7 @@ Request::~Request()
 	return ;
 }
 
-Request::Request(Request const &other) : method_(other.method_), uri_(other.uri_),query_(other.query_) ,version_(other.version_), header_(other.header_), body_(other.body_), cgi_(other.cgi_)
+Request::Request(Request const &other) : method_(other.method_), uri_(other.uri_),query_(other.query_) ,version_(other.version_), header_(other.header_), body_(other.body_), cgi_(other.cgi_), location_path_(other.location_path_)
 {
 	return ;
 }
@@ -52,6 +54,7 @@ Request	&Request::operator=(Request const &other)
 		this->header_ = other.header_;
 		this->body_ = other.body_;
 		this->cgi_ = other.cgi_;
+		this->location_path_ = other.location_path_;
 	}
 	return (*this);
 }
@@ -90,6 +93,12 @@ std::string const 	&Request::getBody(void)	const
 std::string	const	&Request::getCGI(void) const 
 { 
 	return (this->cgi_); 
+}
+
+
+std::string const &Request::getLocationPath(void) const
+{
+	return (this->location_path_);
 }
 
 std::map<std::string, std::string> const &Request::getHeader(void) const
@@ -162,6 +171,20 @@ std::string Request::findFullUri(std::string const &request) {
 // 	uri = fullUri.substr(0, posQuery);
 // 	return (uri);
 // }
+
+
+std::string Request::findLocationPath(std::string const &request)
+{
+	std::string uri = findUri(request);
+	std::string locationPath;
+
+	size_t endPath = uri.find_last_of("/");
+	
+	if (endPath == std::string::npos)
+		return (uri);
+	locationPath = uri.substr(0, endPath);
+	return (locationPath);
+}
 
 std::string	Request::findUri(std::string const &request) {
 
