@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 17:06:19 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 17:26:21 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -162,16 +162,19 @@ std::string Request::findFullUri(std::string const &request) {
 
 
 std::string Request::findLocationPath(std::string const &request) {
+
 	std::string locationPath;
 	std::string uri = findUri(request);
 
 	if (uri == "/")
 		return (uri);
-	size_t endPath = uri.find_last_of("/");	
-	if (endPath == std::string::npos)
+
+	size_t endPath = uri.find_last_of("/");
+	size_t pos = uri.find("/");
+	if (endPath == pos)
 		return (uri);
+	
 	locationPath = uri.substr(0, endPath);
-	std::cout << locationPath << std::endl;
 	return (locationPath);
 }
 

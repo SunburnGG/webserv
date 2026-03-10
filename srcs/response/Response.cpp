@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 17:07:45 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 17:26:32 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,6 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		std::string newPath = config.root_ ;
 		DIR *dir = opendir(newPath.c_str());
 		if (!dir) {
-			std::cout << "aid" << std::endl;
 			this->response_ = sendError(404, config, version);
 			return ;
 		}
@@ -90,7 +89,6 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		struct stat st;
 		std::string realPath = config.root_ + uri.substr(1);
 		// Check if file exists
-		std::cout << realPath << std::endl;
 		if (stat(realPath.c_str(), &st) == -1) {
 			this->response_ = sendError(404, config, version);
 			return;
