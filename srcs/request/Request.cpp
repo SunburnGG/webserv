@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 16:15:50 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:47:53 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,18 +32,14 @@ Request::Request(std::string const &request) {
 	this->location_path_ = findLocationPath(request);
 }
 
-Request::~Request() 
-{
-	return ;
+Request::~Request() {
 }
 
-Request::Request(Request const &other) : method_(other.method_), uri_(other.uri_),query_(other.query_) ,version_(other.version_), header_(other.header_), body_(other.body_), cgi_(other.cgi_), location_path_(other.location_path_)
-{
-	return ;
+Request::Request(Request const &other) {
+	*this = other;
 }
 
-Request	&Request::operator=(Request const &other) 
-{
+Request	&Request::operator=(Request const &other) {
 	if (this != &other) 
 	{
 		this->method_ = other.method_;
@@ -59,34 +55,27 @@ Request	&Request::operator=(Request const &other)
 	return (*this);
 }
 
-
-std::string const	&Request::getMethod(void) const 
-{ 
+std::string const	&Request::getMethod(void) const { 
 	return (this->method_); 
 }
 
-std::string const	&Request::getFullUri(void) const 
-{ 
+std::string const	&Request::getFullUri(void) const { 
 	return (this->fullUri_); 
 }
 
-std::string const	&Request::getUri(void) const 
-{ 
+std::string const	&Request::getUri(void) const { 
 	return (this->uri_); 
 }
 
-std::string const	&Request::getQuery(void) const 
-{ 
+std::string const	&Request::getQuery(void) const { 
 	return (this->query_); 
 }
 
-std::string const	&Request::getVersion(void) const 
-{ 
+std::string const	&Request::getVersion(void) const { 
 	return (this->version_); 
 }
 
-std::string const 	&Request::getBody(void)	const 
-{ 
+std::string const 	&Request::getBody(void)	const { 
 	return (this->body_); 
 }
 
@@ -96,13 +85,11 @@ std::string	const	&Request::getCGI(void) const
 }
 
 
-std::string const &Request::getLocationPath(void) const
-{
+std::string const &Request::getLocationPath(void) const{
 	return (this->location_path_);
 }
 
-std::map<std::string, std::string> const &Request::getHeader(void) const
-{ 
+std::map<std::string, std::string> const &Request::getHeader(void) const{ 
 	return (this->header_); 
 }
 
@@ -110,6 +97,7 @@ std::map<std::string, std::string> const &Request::getHeader(void) const
 void	Request::display() {
 
 	std::cout << "Method : " << this->method_ << std::endl;
+	std::cout << "FullUri : " << this->fullUri_ << std::endl;
 	std::cout << "Uri : " << this->uri_ << std::endl;
 	std::cout << "Query : " << this->query_ << std::endl;
 	std::cout << "Version : " << this->version_ << std::endl;
@@ -173,13 +161,11 @@ std::string Request::findFullUri(std::string const &request) {
 // }
 
 
-std::string Request::findLocationPath(std::string const &request)
-{
-	std::string uri = findUri(request);
+std::string Request::findLocationPath(std::string const &request) {
 	std::string locationPath;
+	std::string uri = findUri(request);
 
-	size_t endPath = uri.find_last_of("/");
-	
+	size_t endPath = uri.find_last_of("/");	
 	if (endPath == std::string::npos)
 		return (uri);
 	locationPath = uri.substr(0, endPath);

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 01:12:42 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:51:37 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,6 +43,7 @@ class Response {
 		std::string	buildResponse(std::string version, int statusCode, std::string redirectPath);
 		void		handleDefault(std::string &version, std::string &uri, ResolvedConfig &config);
 		std::string	autoIndex(std::string &path, DIR *dir, ResolvedConfig &config);
+		std::string	findResource(std::string &uri);
 
 		std::string	response_;
 		

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:07:50 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:55:38 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,8 +17,6 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	struct stat stats;
 	std::string	version = request.getVersion();
 
-	std::cout << request.getUri() << std::endl;
-	ConfigResolver::print(config);
 	// Not Allowed Method
 	if (!allowedMethod(request.getMethod(), config.methods_)) {
 		this->response_ = sendError(405, config, version);
@@ -45,7 +43,6 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		return ;
 	}
 
-	std::string	path = config.root_ + uri.substr(1);
 	// Auto Index
 	if (config.auto_index_) {
 		std::string newPath = config.root_ ;
@@ -62,8 +59,9 @@ Response::Response(Request &request, ResolvedConfig &config) {
 
 	if (request.getMethod() == "POST") {
 	
-		size_t		pos = path.find_last_of("/");
-		std::string realPath = path.substr(0, pos);
+		std::string	path 		= config.root_ + uri.substr(1);
+		size_t		pos 		= path.find_last_of("/");
+		std::string realPath	= path.substr(0, pos);
 
 		struct stat st;
 		// Create directory is doesnt exist
@@ -98,7 +96,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 			return;
 		}
 
-		// Check if it's a file (optional but cleaner)
+		// Check if it's a file
 		if (S_ISDIR(st.st_mode)) {
 			this->response_ = sendError(403, config, version);
 			return;
@@ -114,29 +112,31 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		return;
 	}
 
-	std::cout << path << std::endl;
+	if (request.getMethod() == "GET") {
 
-	// Not Found
-	if (stat(path.c_str(), &stats) == -1) {
-		this->response_ = sendError(404, config, version);
-		return ;
-	}
-	
-	// Exists but cannot read
-	if (access(path.c_str(), R_OK) == -1) {
-		this->response_ = sendError(403, config, version);
-		return ;
-	}
+		std::string resourcePath = config.root_ + findResource(uri);
+		// Not Found
+		if (stat(resourcePath.c_str(), &stats) == -1) {
+			this->response_ = sendError(404, config, version);
+			return ;
+		}
+		
+		// Exists but cannot read
+		if (access(resourcePath.c_str(), R_OK) == -1) {
+			this->response_ = sendError(403, config, version);
+			return ;
+		}
 
-	// Server error
-	std::string body = readFile(path);
-	if (body.empty()) {
-		this->response_ = sendError(500, config, version);
-		return ;
-	}
+		// Server error
+		std::string body = readFile(resourcePath);
+		if (body.empty()) {
+			this->response_ = sendError(500, config, version);
+			return ;
+		}
 
-	std::string	contentType = getContentType(path);
-	this->response_ = buildResponse(version, 200, contentType, body);
+		std::string	contentType = getContentType(resourcePath);
+		this->response_ = buildResponse(version, 200, contentType, body);
+	}
 }
 
 Response::~Response() {
@@ -315,4 +315,15 @@ std::string	Response::autoIndex(std::string &path, DIR *dir, ResolvedConfig &con
 
     autoIndex += "</ul></body></html>";
     return (autoIndex);
+}
+
+std::string	Response::findResource(std::string &uri) {
+
+	std::string	resource;
+
+	size_t pos = uri.find_last_of("/");
+	if (pos == std::string::npos)
+		return (uri);
+	resource = uri.substr(pos + 1);
+	return (resource);
 }

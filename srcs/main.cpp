@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 14:10:49 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:14:53 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:39:39 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,6 @@ int	main(int ac, char *av[]) {
 	
 	try {
 		ConfigParser	config(av[1]);
-		config.printServers();
 		Server			server(config);
 		
 		server.run();

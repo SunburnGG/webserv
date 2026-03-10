@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 16:09:22 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/10 16:42:29 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,8 +87,7 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 
 
 
-Server::~Server() 
-{
+Server::~Server() {
     for (std::map<int, int>::iterator it = socketIsPort_.begin(); it != socketIsPort_.end(); ++it)
     {
         if (close(it->first) == -1)
@@ -97,19 +96,14 @@ Server::~Server()
 }
 
 // Add fd in poll
-void	Server::addFdPoll(int fd) 
-{
+void	Server::addFdPoll(int fd) {
 
-	if (fd < 0)
-		return;
-		
+	pollfd	pollFd;
+
 	for (size_t i = 0; i < pollFds_.size(); ++i) {
 		if (pollFds_[i].fd == fd)
 			return;
 	}
-	
-	pollfd	pollFd;
-
 	pollFd.fd = fd;
 	pollFd.events = POLLIN; // event we want a notification from
 	pollFd.revents = 0;
@@ -118,8 +112,7 @@ void	Server::addFdPoll(int fd)
 		std::cout << BLUE << "Added fd : " << fd << " to poll" << std::endl;
 }
 
-void	Server::delFdPoll(int fd) 
-{
+void	Server::delFdPoll(int fd) {
     for (size_t i = 0; i < pollFds_.size(); ++i) {
         if (pollFds_[i].fd == fd) {
             pollFds_[i] = pollFds_.back();
@@ -153,10 +146,7 @@ int		Server::acceptClient(int fd) {
 	return (clientFd);
 }
 
-
-
-void	Server::closeClient(int clientFd) 
-{
+void	Server::closeClient(int clientFd) {
 	delFdPoll(clientFd);
 	if (close(clientFd) == -1)
 		throw CloseFailure();
@@ -164,25 +154,16 @@ void	Server::closeClient(int clientFd)
 		std::cout << YELLOW << "Closed socket fd : " << clientFd << std::endl;
 }
 
-
 ResolvedConfig Server::findResolved(Client *client) {
 	
 	Request			request = client->getRequestParsed();
 
 	// Find correct server block
 	ServerConfig	const *serverBlock = config_.findServer(client->getPort());
-	// LocationConfig	const *location = serverBlock->findLocation(request.getFullUri());
-
 	LocationConfig	const *location = serverBlock->findLocation(request.getLocationPath());
 
-
-	// std::cout << "request getUri: " << request.getUri() << std::endl;
-	// std::cout << "request getFullUri: " << request.getFullUri() << std::endl;
-	std::cout << "request path: " << request.getLocationPath() << std::endl;
 	return (ConfigResolver::resolve(*serverBlock, location));
 }
-
-
 
 void	Server::handleResponse(Client *client) {
 	
@@ -409,17 +390,7 @@ void	Server::run() {
 	}
 }
 
-// Je parcours tous les pollFds en boucle en attendant un event
-// S'il y a un event, je regarde d'abord si ne n'est pas un event signalant une erreur ou bien la deconnection d'un client
-// Je regarde ensuite si le fd contenant l'event est un socket de serveur ou de client
-// Si c'est un socket serveur, je sais que l'event est POLLIN donc,
-// j'accepte la connexion du client et je l'ajoute a pollFds
-// Si ce n'est pas un socket serveur, alors c'est un socket client
-// Je gere donc la requete du client
-// 
-
-void Server::shutdown()
-{
+void Server::shutdown() {
 	for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
 		close(it->first);
 		delete it->second;
@@ -428,3 +399,11 @@ void Server::shutdown()
 	std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
 }
 
+// Je parcours tous les pollFds en boucle en attendant un event
+// S'il y a un event, je regarde d'abord si ne n'est pas un event signalant une erreur ou bien la deconnection d'un client
+// Je regarde ensuite si le fd contenant l'event est un socket de serveur ou de client
+// Si c'est un socket serveur, je sais que l'event est POLLIN donc,
+// j'accepte la connexion du client et je l'ajoute a pollFds
+// Si ce n'est pas un socket serveur, alors c'est un socket client
+// Je gere donc la requete du client
+// 
