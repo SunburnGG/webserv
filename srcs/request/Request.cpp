@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:23:37 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:45:59 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,6 +101,7 @@ std::map<std::string, std::string> const &Request::getHeader(void) const
 void	Request::display() {
 
 	std::cout << "Method : " << this->method_ << std::endl;
+	std::cout << "FullUri : " << this->fullUri_ << std::endl;
 	std::cout << "Uri : " << this->uri_ << std::endl;
 	std::cout << "Query : " << this->query_ << std::endl;
 	std::cout << "Version : " << this->version_ << std::endl;

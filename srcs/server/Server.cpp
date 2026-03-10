@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 17:25:53 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 15:46:13 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -220,6 +220,7 @@ void	Server::parseRequest(Client *client) {
 		std::cout << CYAN << "Webserv: Request : " << raw.substr(0, pos) << std::endl;
 	}
 	client->setRequestParsed(parsedRequest);
+	parsedRequest.display();
 }
 
 bool	Server::isCGI(Client *client, ResolvedConfig &config) {
