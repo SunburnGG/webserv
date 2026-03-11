@@ -6,39 +6,42 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 16:40:21 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/11 12:18:00 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "CGI.hpp"
 
-std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
+std::string CGI::doCGI(Client *client, ResolvedConfig &config)
 {
     Request		request	 = client->getRequestParsed();
     std::string version	 = request.getVersion();
-    std::string fullPath = "./www" + request.getUri();
+    std::string uri      = request.getUri();
+    std::string resource = Response::findResource(uri);
+    std::string fullPath = config.root_ + resource;
+
     char        **envp	 = buildEnv(request);
     std::string cgi      = request.getCGI();
 
     // Check if body size it too big
-    if ((!request.getUri().compare(resolvedConfig.path_ + "/create_file.py") || !request.getUri().compare(resolvedConfig.path_ + "/upload.py")) && resolvedConfig.max_size_body_ < request.getBody().size())
-		return (sendError(413, resolvedConfig, version));
+    if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size())
+		return (sendError(413, config, version));
 	// Check if script exists
     struct stat stats;
     if (stat(fullPath.c_str(), &stats) == -1)
-        return (sendError(404, resolvedConfig, version));
+        return (sendError(404, config, version));
 	// Check if script can exec
     if (access(fullPath.c_str(), X_OK) == -1)
-        return (sendError(403, resolvedConfig, version));
+        return (sendError(403, config, version));
 
     // Creating pipes to receive response from child
     int parentFd[2], childFd[2];
     if (pipe(parentFd) == -1 || pipe(childFd) == -1)
-        return (sendError(500, resolvedConfig, version));
+        return (sendError(500, config, version));
 
     pid_t pid = fork();
     if (pid == -1)
-        return (sendError(500, resolvedConfig, version));
+        return (sendError(500, config, version));
     if (pid == 0) {
         // Replacing STDIN by parent read fd and STDOUT by child write fd
         dup2(parentFd[0], STDIN_FILENO);
@@ -50,7 +53,7 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &resolvedConfig)
         close(childFd[1]);
 
         char *argv[3];
-        std::string path = resolvedConfig.CGI_[cgi].substr(1, resolvedConfig.CGI_[cgi].size() - 1);
+        std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
         argv[0] = new char [path.size() + 1];
         argv[1] = new char [fullPath.size() + 1];
         argv[0] = strcpy(argv[0], path.c_str());

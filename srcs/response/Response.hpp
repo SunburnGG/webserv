@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 16:51:37 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/11 13:01:20 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@
 # include <dirent.h>
 # include <fstream>
 
+class Request;
+
 class Response {
 
 	public:
@@ -33,9 +35,9 @@ class Response {
 
 		std::string	static	readFile(std::string path);
 		std::string	static	buildResponse(std::string version, int statusCode, std::string contentType, std::string body);
+		std::string	static	findResource(std::string &uri);
 		std::string	static	getStatusMsg(int &statusCode);
-
-		std::string	const &getResponse(void) const	{ return (this->response_); };
+		std::string	const 	&getResponse(void) const	{ return (this->response_); };
 
 	private:
 		bool		allowedMethod(std::string const &method, std::vector<std::string> &configMethod);
@@ -43,7 +45,6 @@ class Response {
 		std::string	buildResponse(std::string version, int statusCode, std::string redirectPath);
 		void		handleDefault(std::string &version, std::string &uri, ResolvedConfig &config);
 		std::string	autoIndex(std::string &path, DIR *dir, ResolvedConfig &config);
-		std::string	findResource(std::string &uri);
 
 		std::string	response_;
 		

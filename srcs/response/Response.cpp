@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 17:26:32 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/11 13:21:32 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	
 	struct stat stats;
 	std::string	version = request.getVersion();
-
+	
 	// Not Allowed Method
 	if (!allowedMethod(request.getMethod(), config.methods_)) {
 		this->response_ = sendError(405, config, version);
@@ -58,7 +58,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 
 	if (request.getMethod() == "POST") {
 	
-		std::string	path 		= config.root_ + uri.substr(1);
+		std::string	path 		= config.root_ + uri;
 		size_t		pos 		= path.find_last_of("/");
 		std::string realPath	= path.substr(0, pos);
 
@@ -74,6 +74,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		// Write in file the body
 		std::ofstream file(path.c_str());
 		if (!file.is_open()) {
+			std::cout << "wtf" << std::endl;
 			this->response_ = sendError(500, config, version);
 			return;
 		}
@@ -87,7 +88,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	if (request.getMethod() == "DELETE") {
 
 		struct stat st;
-		std::string realPath = config.root_ + uri.substr(1);
+		std::string realPath = config.root_ + uri;
 		// Check if file exists
 		if (stat(realPath.c_str(), &st) == -1) {
 			this->response_ = sendError(404, config, version);
@@ -106,13 +107,21 @@ Response::Response(Request &request, ResolvedConfig &config) {
 			return;
 		}
 
-		this->response_ = buildResponse(version, 204, "text/plain", "No Content");
+		this->response_ = buildResponse(version, 204, "text/plain", "");
 		return;
 	}
 
 	if (request.getMethod() == "GET") {
 
-		std::string resourcePath = config.root_ + findResource(uri);
+		std::string resourcePath;
+		std::string locationPath = request.getLocationPath();
+		std::string	resource = findResource(uri);
+		
+		if (config.root_.find(locationPath) == std::string::npos && locationPath != resource)
+			resourcePath = config.root_ + locationPath + findResource(uri);
+		else
+			resourcePath = config.root_ + findResource(uri);
+
 		// Not Found
 		if (stat(resourcePath.c_str(), &stats) == -1) {
 			this->response_ = sendError(404, config, version);
@@ -179,6 +188,8 @@ std::string	Response::getStatusMsg(int &statusCode) {
 			return ("OK");
 		case 201:
 			return ("Created");
+		case 204:
+			return ("No Content");
 		case 301:
 			return ("Moved Permanently");
 		case 400:
@@ -234,7 +245,7 @@ void	Response::handleDefault(std::string &version, std::string &uri, ResolvedCon
 	std::string	customIndex;
 	if (!index.empty()) {
 		for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
-			customIndex = root + *it;
+			customIndex = root + "/" + *it;
 			if (stat(customIndex.c_str(), &stats) != -1 && access(customIndex.c_str(), R_OK) != -1) {
 				this->response_ = buildResponse(version, 200, "text/html", readFile(customIndex));
 				return ;	
@@ -322,6 +333,6 @@ std::string	Response::findResource(std::string &uri) {
 	size_t pos = uri.find_last_of("/");
 	if (pos == std::string::npos)
 		return (uri);
-	resource = uri.substr(pos + 1);
+	resource = uri.substr(pos);
 	return (resource);
 }

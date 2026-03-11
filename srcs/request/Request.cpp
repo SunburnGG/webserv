@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 17:26:21 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/11 13:21:11 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -107,6 +107,7 @@ void	Request::display() {
 	}
 	std::cout << "Body : " << this->body_ << std::endl;
 	std::cout << "CGI : " << this->cgi_ << std::endl;
+	std::cout << "LocationPath : " << this->location_path_ << std::endl;
 }
 
 std::string	Request::findMethod(std::string const &request) {
@@ -141,41 +142,6 @@ std::string Request::findFullUri(std::string const &request) {
 
 	fullUri = requestLine.substr(start + 1, end - start - 1);
 	return (fullUri);
-}
-
-// std::string	Request::findUri(std::string const &request) {
-
-// 	std::string fullUri = findFullUri(request);
-// 	std::string	uri;
-
-// 	size_t posQuery = fullUri.find("?");
-// 	if (posQuery == std::string::npos) {
-// 		size_t pos = fullUri.find_last_of("/");
-// 		if (pos == std::string::npos)
-// 			return (fullUri);
-// 		return (fullUri.substr(pos));
-// 	}
-
-// 	uri = fullUri.substr(0, posQuery);
-// 	return (uri);
-// }
-
-
-std::string Request::findLocationPath(std::string const &request) {
-
-	std::string locationPath;
-	std::string uri = findUri(request);
-
-	if (uri == "/")
-		return (uri);
-
-	size_t endPath = uri.find_last_of("/");
-	size_t pos = uri.find("/");
-	if (endPath == pos)
-		return (uri);
-	
-	locationPath = uri.substr(0, endPath);
-	return (locationPath);
 }
 
 std::string	Request::findUri(std::string const &request) {
@@ -278,4 +244,26 @@ std::string	Request::findCGI(std::string const &request) {
 	if (end != std::string::npos)
 		cgiType = uri.substr(end);
 	return (cgiType);
+}
+
+std::string Request::findLocationPath(std::string const &request) {
+
+	std::string locationPath;
+	std::string uri = findUri(request);
+	std::string	resource = Response::findResource(uri);
+
+	if (uri == "/")
+		return (uri);
+
+	size_t endPath = uri.find_last_of("/");
+	size_t pos = uri.find("/");
+	if (endPath == pos) {
+		size_t dot = uri.find(".");
+		if (uri == resource && dot != std::string::npos)
+			return ("/");
+		return (uri);
+	}
+
+	locationPath = uri.substr(0, endPath);
+	return (locationPath);
 }
