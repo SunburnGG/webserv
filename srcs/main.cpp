@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/26 14:10:49 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/10 17:06:58 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/10 18:22:05 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,7 @@ int	main(int ac, char *av[]) {
 	
 	try {
 		ConfigParser	config(av[1]);
+		config.printServers();
 		Server			server(config);
 		
 		server.run();

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/10 16:40:15 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/11 12:58:20 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -152,7 +152,9 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     {
         location.setRoot(collectToken());
         if (location.getRoot()[0] != '.')
-            throw std::runtime_error("Missing '.' in path in location block");
+            throw std::runtime_error("Missing '.' in root path in location block");
+        if (location.getRoot()[location.getRoot().size() - 1] == '/')
+            throw std::runtime_error("Extra '/' at the end of root path in location block");
         expect(";");
     }
     else if (directive == "autoindex")
@@ -190,6 +192,8 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
         location.setUploadPath(collectToken());
         if (location.getUploadPath()[0] != '.')
             throw std::runtime_error("Missing '.' in upload path in location block");
+        if (location.getUploadPath()[location.getUploadPath().size() - 1] == '/')
+            throw std::runtime_error("Extra '/' at the end of upload path in location block");
         expect(";");
     }
     else if (directive == "return")
@@ -206,6 +210,8 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
         location.addCGI(extension, path);
         if (path[0] != '.')
             throw std::runtime_error("Missing '.' in cgi path in location block");
+        if (path[path.size() - 1] == '/')
+            throw std::runtime_error("Extra '/' at the end of cgi path in location block");
         expect(";");
     }
     else if (directive == "location")
@@ -222,6 +228,8 @@ LocationConfig ConfigParser::parse_location()
     
     std::string path = collectToken();
     location.setPath(path);
+    if (location.getPath().size() > 1 && location.getPath()[location.getPath().size() - 1] == '/')
+        throw std::runtime_error("Extra '/' at the end of location path");
     expect("{");
     while (GetCurrentToken() != "}")
     {
@@ -252,6 +260,8 @@ ServerConfig ConfigParser::parse_server()
             server.setRoot(collectToken());
             if (server.getRoot()[0] != '.')
                 throw std::runtime_error("Missing '.' in root path in server block");
+            if (server.getRoot()[server.getRoot().size() - 1] == '/')
+                throw std::runtime_error("Extra '/' at the end of root path in server block");
             expect(";");
         }
         else if (directive == "index")
@@ -271,6 +281,8 @@ ServerConfig ConfigParser::parse_server()
             server.addErrorPage(code, path);
             if (path[0] != '.')
                 throw std::runtime_error("Missing '.' in error_page path in server block");
+            if (path[path.size() - 1] == '/')
+                throw std::runtime_error("Extra '/' at the end of error path in server block");
             expect(";");
         }
         else if (directive == "client_max_body_size")
