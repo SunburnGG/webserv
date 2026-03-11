@@ -16,6 +16,9 @@ curl -v -X POST http://localhost:8080/upload/mon_fichier.txt -H "Content-Type: t
 
 curl -v http://localhost:8080/upload/mon_fichier.txt
 
+curl -v -X POST http://localhost:8080/upload/size10 -d "0123456789"
+curl -v -X POST http://localhost:8080/upload/size11 -d "00123456789"
+
 curl -v -X POST http://localhost:8080/upload/hello -H "Content-Type: text/plain" -H 'Content-Disposition: attachment; filename="@hello.txt"' -d "@./test_files/hello.txt"
 curl -v -X POST http://localhost:8080/upload/image.png -H "Content-Type: image/png" --data-binary "@./www/index/42-logo.png"
 
