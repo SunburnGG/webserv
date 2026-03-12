@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/12 12:21:23 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/12 14:10:01 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,27 +26,39 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &config)
     std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
     
     // Check if body size it too big
-    if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size())
+    if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size()) {
+        CGI::deleteEnv(envp);
 		return (sendError(413, config, version));
+    }
     struct stat stats;
     // Check if exec bin exists
-    if (stat(path.c_str(), &stats) == -1)
-        return (sendError(404, config, version));   
-	// Check if script exists
-    if (stat(fullPath.c_str(), &stats) == -1)
+    if (stat(path.c_str(), &stats) == -1) {
+        CGI::deleteEnv(envp);
         return (sendError(404, config, version));
+    }   
+	// Check if script exists
+    if (stat(fullPath.c_str(), &stats) == -1) {
+        CGI::deleteEnv(envp);
+        return (sendError(404, config, version));
+    }
 	// Check if script can exec
-    if (access(fullPath.c_str(), X_OK) == -1)
+    if (access(fullPath.c_str(), X_OK) == -1) {
+        CGI::deleteEnv(envp);
         return (sendError(403, config, version));
+    }
 
     // Creating pipes to receive response from child
     int parentFd[2], childFd[2];
-    if (pipe(parentFd) == -1 || pipe(childFd) == -1)
+    if (pipe(parentFd) == -1 || pipe(childFd) == -1) {
+        CGI::deleteEnv(envp);
         return (sendError(500, config, version));
+    }
 
     pid_t pid = fork();
-    if (pid == -1)
+    if (pid == -1) {
+        CGI::deleteEnv(envp);
         return (sendError(500, config, version));
+    }
     if (pid == 0) {
         // Replacing STDIN by parent read fd and STDOUT by child write fd
         dup2(parentFd[0], STDIN_FILENO);
