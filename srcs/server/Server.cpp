@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/11 13:47:39 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/12 15:11:04 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -404,4 +404,4 @@ void Server::shutdown() {
 // j'accepte la connexion du client et je l'ajoute a pollFds
 // Si ce n'est pas un socket serveur, alors c'est un socket client
 // Je gere donc la requete du client
-// 
+// Et lui renvoit une reponse adequate
