@@ -3,6 +3,8 @@ curl -v http://localhost:8080/
 curl -v http://localhost:8080/index.html
 curl -v http://localhost:8080/cette-page-nexiste-pas
 curl -v http://localhost:8080/errors/404_default.html
+curl -v -O http://localhost:8080/42-logo.png
+
 
 
 Redirect

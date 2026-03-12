@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   CGI.cpp                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/11 12:18:00 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/12 12:21:23 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,11 +23,16 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &config)
     char        **envp	 = buildEnv(request);
     std::string cgi      = request.getCGI();
 
+    std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
+    
     // Check if body size it too big
     if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size())
 		return (sendError(413, config, version));
-	// Check if script exists
     struct stat stats;
+    // Check if exec bin exists
+    if (stat(path.c_str(), &stats) == -1)
+        return (sendError(404, config, version));   
+	// Check if script exists
     if (stat(fullPath.c_str(), &stats) == -1)
         return (sendError(404, config, version));
 	// Check if script can exec
@@ -53,7 +58,6 @@ std::string CGI::doCGI(Client *client, ResolvedConfig &config)
         close(childFd[1]);
 
         char *argv[3];
-        std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
         argv[0] = new char [path.size() + 1];
         argv[1] = new char [fullPath.size() + 1];
         argv[0] = strcpy(argv[0], path.c_str());

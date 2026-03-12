@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/11 12:58:20 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/12 12:32:43 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -206,6 +206,8 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     else if (directive == "cgi_pass")
     {
         std::string extension = collectToken();
+        if (extension[0] != '.')
+            throw std::runtime_error("Missing extension in cgi path in location block");
         std::string path = collectToken();
         location.addCGI(extension, path);
         if (path[0] != '.')
