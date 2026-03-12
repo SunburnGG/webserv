@@ -6,7 +6,6 @@ curl -v http://localhost:8080/errors/404_default.html
 curl -v -O http://localhost:8080/42-logo.png
 
 
-
 Redirect
 curl -v http://localhost:8080/redirect
 curl -v -L http://localhost:8080/redirect
@@ -17,6 +16,7 @@ POST
 curl -v -X POST http://localhost:8080/upload/mon_fichier.txt -H "Content-Type: text/plain" -d "Contenu de mon fichier de test"
 
 curl -v http://localhost:8080/upload/mon_fichier.txt
+curl -v -O http://localhost:8080/upload/mon_fichier.txt
 
 curl -v -X POST http://localhost:8080/upload/size10 -d "0123456789"
 curl -v -X POST http://localhost:8080/upload/size11 -d "00123456789"
@@ -37,13 +37,9 @@ curl -v http://localhost:8080/list
 
 CGI
 curl -v http://localhost:8080/cgi-bin/test.py
-
 curl -v "http://localhost:8080/cgi-bin/test.py?name=webserv&lang=cpp"
-
 curl -v -X POST http://localhost:8080/cgi-bin/test.py -H "Content-Type: application/x-www-form-urlencoded" -d "user=test&action=login"
-
 curl -v http://localhost:8080/cgi-bin/test.php
-
 curl -v http://localhost:8080/cgi-bin/inexistant.py
 
 
