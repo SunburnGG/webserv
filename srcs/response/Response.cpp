@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 03:55:05 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 17:39:30 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -205,8 +205,6 @@ std::string	Response::getStatusMsg(int &statusCode) {
 			return ("No Content");
 		case 301:
 			return ("Moved Permanently");
-		case 400:
-			return ("Bad Request");
 		case 413:
 			return ("Content Too Large");
 		case 403:
