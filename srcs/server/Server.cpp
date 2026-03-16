@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 12:36:36 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/16 14:33:15 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -182,8 +182,11 @@ void	Server::handleResponse(Client *client) {
 	
 	// Sending response to client
 	int	bytes_sent = send(client->getFd(), response.c_str() + client->getBytesSent(), response.size() - client->getBytesSent(), 0);
-	if (bytes_sent == -1)
+	if (bytes_sent == -1) {
+		CGI::deleteCGI(client);
+		removeClient(clientFd);
 		throw SendFailure();
+	}
 	if (DEBUG)
 		std::cout << CYAN << "Sent " << bytes_sent << " bytes to client fd : " << clientFd << RESET << std::endl;
 
@@ -192,7 +195,7 @@ void	Server::handleResponse(Client *client) {
 		client->setBytesSent(clientBytesSent + bytes_sent);
 
 	// Client received complete response
-	if (bytes_sent == 0 && client->getBytesSent() == response.size()) 
+	if (client->getBytesSent() == response.size()) 
 	{
 		removeClient(clientFd);
 		if (DEBUG)
@@ -292,7 +295,7 @@ void	Server::handleCGIWrite(Client *client, int fd) {
 	CGIdata		*cgi	= client->getCGI();
 
 	int status = write(fd, body.c_str(), body.size());
-	if (status == -1 || status == 0) {
+	if (status == -1) {
 		CGI::deleteCGI(client);
 		removeClient(client->getFd());
 		throw WriteFailure();
@@ -304,7 +307,6 @@ void	Server::handleCGIWrite(Client *client, int fd) {
 		removeClient(client->getFd());
 		throw CloseFailure();
 	}
-
 	client->setState(CGI_READING);
 	setEventPoll(cgi->getChildRead(), POLLIN);
 }
@@ -324,30 +326,25 @@ void	Server::handleCGIRead(Client *client, int fd) {
 		removeClient(client->getFd());
 		throw ReadFailure();
 	}
-	if (bytesRead == 0)
-	{
-
-		int status = waitpid(cgi->getPid(), NULL, 0);
-		if (status == -1) {
-			CGI::deleteCGI(client);
-			removeClient(client->getFd());
-			throw CGI::WaitpidFailure();
-		}
-
-		std::string version = request.getVersion();
-		client->setResponse(CGI::buildCGIResponse(version, 200, response));
-
-		delFdPoll(fd);
-		cgiPipes_.erase(fd);
-		status = close(fd);
-		if (status == -1) {
-			removeClient(client->getFd());
-			throw CloseFailure();
-		}
-
-		client->setState(WRITING);
-		setEventPoll(client->getFd(), POLLOUT);
+	int status = waitpid(cgi->getPid(), NULL, 0);
+	if (status == -1) {
+		CGI::deleteCGI(client);
+		removeClient(client->getFd());
+		throw CGI::WaitpidFailure();
 	}
+	std::string version = request.getVersion();
+	client->setResponse(CGI::buildCGIResponse(version, 200, response));
+
+	delFdPoll(fd);
+	cgiPipes_.erase(fd);
+	status = close(fd);
+	if (status == -1) {
+		removeClient(client->getFd());
+		throw CloseFailure();
+	}
+
+	client->setState(WRITING);
+	setEventPoll(client->getFd(), POLLOUT);
 }
 
 bool	Server::createResponse(Client *client, ResolvedConfig &resolvedConfig) {
@@ -492,7 +489,11 @@ void	Server::run() {
 			
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-				removeClient(listeningFd);
+				if (clients_.count(listeningFd)) {
+					if (clients_[listeningFd]->getCGI() != NULL)
+						CGI::deleteCGI(clients_[listeningFd]);
+					removeClient(listeningFd);
+				}
 				i--;
 				continue;
 			}
@@ -577,6 +578,12 @@ void Server::shutdown() {
         if (close(it->first) == -1)
 			throw CloseFailure();
     }
+
+    for (std::map<int, int>::iterator it = socketIsPort_.begin(); it != socketIsPort_.end(); ++it) {
+        if (close(it->first) == -1)
+			throw CloseFailure();
+    }
+	
     cgiPipes_.clear();
     pollFds_.clear();
 
