@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/15 18:58:13 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 03:32:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 23:01:47 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,10 @@ int const	&CGIdata::getPid() const {
 	return (this->pid_);
 }
 
+int const	&CGIdata::getBytesSent() const {
+	return (this->bytesSent_);
+}
+
 void	CGIdata::setParentRead(int const &fd) {
 	this->parentRead_ = fd;
 }
@@ -64,6 +68,15 @@ void	CGIdata::setBody(std::string const &body) {
 void	CGIdata::setPid(int const &pid) {
 	this->pid_ = pid;
 }
+
+void	CGIdata::setBytesSent(int const &bytes) {
+	this->bytesSent_ = bytes;
+}
+
+void	CGIdata::appendResponse(char *buffer, int &size) {
+	this->response_.append(buffer, size);
+}
+
 
 time_t const	&CGIdata::getStartTime() const {
 	return (this->startTime_);
