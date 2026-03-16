@@ -6,107 +6,11 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 04:41:59 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 11:06:40 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "CGI.hpp"
-
-// std::string CGI::doCGI(Client *client, ResolvedConfig &config) {
-//     Request		request	 = client->getRequestParsed();
-//     std::string version	 = request.getVersion();
-//     std::string uri      = request.getUri();
-//     std::string resource = Response::findResource(uri);
-//     std::string fullPath = config.root_ + resource;
-
-//     char        **envp	 = buildEnv(request);
-//     std::string cgi      = request.getCGI();
-
-//     std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
-    
-//     // Check if body size it too big
-//     if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size()) {
-//         CGI::deleteEnv(envp);
-// 		return (sendError(413, config, version));
-//     }
-//     struct stat stats;
-//     // Check if exec bin exists
-//     if (stat(path.c_str(), &stats) == -1) {
-//         CGI::deleteEnv(envp);
-//         return (sendError(404, config, version));
-//     }   
-// 	// Check if script exists
-//     if (stat(fullPath.c_str(), &stats) == -1) {
-//         CGI::deleteEnv(envp);
-//         return (sendError(404, config, version));
-//     }
-// 	// Check if script can exec
-//     if (access(fullPath.c_str(), X_OK) == -1) {
-//         CGI::deleteEnv(envp);
-//         return (sendError(403, config, version));
-//     }
-
-//     // Creating pipes to receive response from child
-//     int parentFd[2], childFd[2];
-//     if (pipe(parentFd) == -1 || pipe(childFd) == -1) {
-//         CGI::deleteEnv(envp);
-//         return (sendError(500, config, version));
-//     }
-
-//     pid_t pid = fork();
-//     if (pid == -1) {
-//         CGI::deleteEnv(envp);
-//         return (sendError(500, config, version));
-//     }
-//     if (pid == 0) {
-//         // Replacing STDIN by parent read fd and STDOUT by child write fd
-//         dup2(parentFd[0], STDIN_FILENO);
-//         dup2(childFd[1], STDOUT_FILENO);
-
-// 		close(parentFd[0]);
-//         close(parentFd[1]);
-//         close(childFd[0]);
-//         close(childFd[1]);
-
-//         char *argv[3];
-//         argv[0] = new char [path.size() + 1];
-//         argv[1] = new char [fullPath.size() + 1];
-//         argv[0] = strcpy(argv[0], path.c_str());
-//         argv[1] = strcpy(argv[1], fullPath.c_str());
-//         argv[2] = NULL;
-
-//         execve(argv[0], argv, envp);
-//         delete argv[1];
-// 		delete argv[0];
-//         CGI::deleteEnv(envp);
-//     }
-//     std::string response;
-//     char		buffer[BUFFER_SIZE];
-// 	std::string body = request.getBody();
-
-//     // Closing unused fds
-//     close(parentFd[0]);
-//     close(childFd[1]);
-
-//     // Send request body to child
-//     write(parentFd[1], body.c_str(), body.size());
-
-//     // Read child response
-// 	int bytes_read = 1;
-//     while (bytes_read > 0) {
-// 		bytes_read = read(childFd[0], buffer, BUFFER_SIZE);
-//         response.append(buffer, bytes_read);
-// 	}
-//     waitpid(pid, NULL, 0);
-
-//     // Closing fds and delete
-//     close(parentFd[1]);
-//     close(childFd[0]);
-// 	CGI::deleteEnv(envp);
-
-// 	response = CGI::buildCGIResponse(version, 200, response);
-//     return (response);
-// }
 
 bool	CGI::checkCGI(Client *client, ResolvedConfig &config) {
 
@@ -206,7 +110,7 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 			perror("Error: CGI: Failed to dup2");
 			exit(1);
 		}
-		
+		// Close unused fds
 		status = close(cgi->getParentRead());
 		if (status == -1) {
 			perror("Error: CGI: Failed to close");
@@ -236,6 +140,7 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 		perror("Error: CGI: Failed to execve");
 		exit(1);
 	}
+	// Close unused fds
 	status = close(cgi->getParentRead());
 	if (status == -1)
 		throw Server::CloseFailure();
@@ -243,6 +148,7 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 	if (status == -1)
 		throw Server::CloseFailure();
 	
+	// Start time for timeout and changing client state
 	cgi->setStartTime(time(NULL));
 	client->setState(CGI_WRITING);
 }

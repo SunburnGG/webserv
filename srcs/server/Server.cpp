@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 04:41:06 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 11:07:41 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,6 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 	const std::vector<ServerConfig> &serverBlocks = config.getServer();
 	for (size_t i = 0; i < serverBlocks.size(); ++i) {
 		
-		// std::vector<int>	listenedPorts = this->config_[i].getListen();
 		std::vector<int>	listenedPorts = serverBlocks[i].getPorts();
 		for (std::vector<int>::iterator it = listenedPorts.begin(); it != listenedPorts.end(); ++it) {
 			
@@ -488,8 +487,6 @@ void	Server::run() {
 			
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-				// if (clients_[listeningFd]->getCGI() != NULL)
-				// 	CGI::deleteCGI(clients_[listeningFd]);
 				removeClient(listeningFd);
 				i--;
 				continue;
