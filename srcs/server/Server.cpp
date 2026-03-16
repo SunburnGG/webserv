@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 17:34:45 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 00:23:56 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -318,47 +318,41 @@ void	Server::handleCGIWrite(Client *client, int fd) {
 	}
 }
 
-void	Server::handleCGIRead(Client *client, int fd) {
+void Server::handleCGIRead(Client *client, int fd) {
 
-	std::string response;
-	char		buffer[BUFFER_SIZE];
-	Request		request = client->getRequestParsed();
-	CGIdata		*cgi 	= client->getCGI();
+    char     buffer[BUFFER_SIZE];
+    CGIdata *cgi     = client->getCGI();
+    Request  request = client->getRequestParsed();
 
-	int	bytesRead;
-	while (true) {
-		bytesRead = read(fd, buffer, BUFFER_SIZE);
-		if (bytesRead > 0)
-			response.append(buffer, bytesRead);
-		else if (bytesRead == 0)
-			break ;
-		else if (bytesRead == -1) {
-			CGI::deleteCGI(client);
-			removeClient(client->getFd());
-			throw ReadFailure();	
-		}
-	}
+    int bytesRead = read(fd, buffer, BUFFER_SIZE);
+    if (bytesRead > 0) {
+        cgi->appendResponse(buffer, bytesRead);
+        return;
+    }
+    else if (bytesRead == 0) {
+        waitpid(cgi->getPid(), NULL, WNOHANG);
 
-	int status = waitpid(cgi->getPid(), NULL, 0);
-	if (status == -1) {
-		CGI::deleteCGI(client);
-		removeClient(client->getFd());
-		throw CGI::WaitpidFailure();
-	}
-	std::string version = request.getVersion();
-	client->setResponse(CGI::buildCGIResponse(version, 200, response));
+        std::string response = cgi->getResponse();
+        std::string version  = request.getVersion();
+        client->setResponse(CGI::buildCGIResponse(version, 200, response));
+		cgi->clearResponse();
 
-	delFdPoll(fd);
-	cgiPipes_.erase(fd);
-	status = close(fd);
-	if (status == -1) {
-		removeClient(client->getFd());
-		throw CloseFailure();
-	}
+        delFdPoll(fd);
+        cgiPipes_.erase(fd);
+        if (close(fd) == -1) {
+            removeClient(client->getFd());
+            throw CloseFailure();
+        }
 
-	cgi->setChildRead(-1);
-	client->setState(WRITING);
-	setEventPoll(client->getFd(), POLLOUT);
+        cgi->setChildRead(-1);
+        client->setState(WRITING);
+        setEventPoll(client->getFd(), POLLOUT);
+    }
+    else {
+        CGI::deleteCGI(client);
+        removeClient(client->getFd());
+        throw ReadFailure();
+    }
 }
 
 bool	Server::createResponse(Client *client, ResolvedConfig &resolvedConfig) {
@@ -502,13 +496,17 @@ void	Server::run() {
 			int	listeningFd = pollFds_[i].fd;
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-				if (clients_.count(listeningFd)) {
+				if (clients_.count(listeningFd) && !cgiPipes_.count(listeningFd)) {
 					if (clients_[listeningFd]->getCGI() != NULL)
 						CGI::deleteCGI(clients_[listeningFd]);
 					removeClient(listeningFd);
+					i--;
+					continue;
 				}
-				i--;
-				continue;
+				if (!cgiPipes_.count(listeningFd)) {
+					i--;
+					continue;
+				}
 			}
 			
 			// listeningFd is a server socket
@@ -534,7 +532,7 @@ void	Server::run() {
 				ClientState clientState = client->getState();
 				if ((pollFds_[i].revents & POLLOUT) && (clientState == CGI_WRITING))
 					handleCGIWrite(client, listeningFd);
-				if ((pollFds_[i].revents & POLLIN) && (clientState == CGI_READING))
+				if ((pollFds_[i].revents & (POLLIN | POLLHUP)) && (clientState == CGI_READING))
 					handleCGIRead(client, listeningFd);
 				continue ;
 			}

@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/15 18:58:13 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 03:32:25 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 00:24:31 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 CGIdata::CGIdata() : 
 	parentRead_(-1), parentWrite_(-1),
 	childRead_(-1), childWrite_(-1),
-	pid_(-1), body_(), bytesSent_(0), response_() {
+	pid_(-1), response_("") {
 }
 
 CGIdata::~CGIdata() {
@@ -41,6 +41,10 @@ int const	&CGIdata::getPid() const {
 	return (this->pid_);
 }
 
+std::string	const	&CGIdata::getResponse() const {
+	return (this->response_);
+}
+
 void	CGIdata::setParentRead(int const &fd) {
 	this->parentRead_ = fd;
 }
@@ -57,12 +61,16 @@ void	CGIdata::setChildWrite(int const &fd) {
 	this->childWrite_ = fd;
 }
 
-void	CGIdata::setBody(std::string const &body) {
-	this->body_ = body;
-}
-
 void	CGIdata::setPid(int const &pid) {
 	this->pid_ = pid;
+}
+
+void	CGIdata::appendResponse(char *buffer, int &size) {
+	this->response_.append(buffer, size);
+}
+
+void	CGIdata::clearResponse() {
+	this->response_.clear();
 }
 
 time_t const	&CGIdata::getStartTime() const {

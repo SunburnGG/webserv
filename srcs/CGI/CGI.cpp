@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 17:18:00 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 00:23:11 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,13 +54,26 @@ void    CGI::initCGI(Client *client, Server &server) {
 
 	// Creating parent and child pipes to communicate
 	status = pipe(parentFd);
-	if (status == -1) {
+	if (status == -1)
 		throw PipeFailure();
-	}
 	status = pipe(childFd);
-	if (status == -1) {
+	if (status == -1)
 		throw PipeFailure();
-	}
+
+	// Make every fd close when execve
+	// If not closed, everything freezes
+    status = fcntl(parentFd[0], F_SETFD, FD_CLOEXEC);
+	if (status == -1)
+		throw Server::FcntlFailure();
+    status = fcntl(parentFd[1], F_SETFD, FD_CLOEXEC);
+	if (status == -1)
+		throw Server::FcntlFailure();
+    status = fcntl(childFd[0],  F_SETFD, FD_CLOEXEC);
+	if (status == -1)
+		throw Server::FcntlFailure();
+    status = fcntl(childFd[1],  F_SETFD, FD_CLOEXEC);
+	if (status == -1)
+		throw Server::FcntlFailure();
 
 	// Add fds to poll
 	server.addFdPoll(parentFd[1]);
@@ -257,5 +270,6 @@ void	CGI::deleteCGI(Client *client) {
 				throw Server::CloseFailure();
 		}
 		delete cgi;
+		client->setCGI(NULL);
 	}
 }

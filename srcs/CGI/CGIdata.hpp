@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/15 18:38:23 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 03:32:27 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 00:19:43 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,13 +27,16 @@ class CGIdata {
 		int const	&getChildRead() const;
 		int const	&getChildWrite() const;
 		int const	&getPid() const;
+		std::string	const	&getResponse() const;
 
 		void	setParentRead(int const &fd);
 		void	setParentWrite(int const &fd);
 		void	setChildRead(int const &fd);
 		void	setChildWrite(int const &fd);
-		void	setBody(std::string const &body);
 		void	setPid(int const &fd);
+
+		void	appendResponse(char *buffer, int &size);
+		void	clearResponse();
 
 		time_t const	&getStartTime() const;
 		void			setStartTime(time_t time);
@@ -47,8 +50,6 @@ class CGIdata {
 		int			childRead_;
 		int			childWrite_;
 		pid_t		pid_;
-		std::string	body_;
-		size_t		bytesSent_;
 		std::string	response_;
 		
 		time_t		startTime_;
