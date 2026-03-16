@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 03:02:20 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:36:17 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,7 @@
 
 # define MAX_CONNECTIONS 10
 # define BUFFER_SIZE 4096
+# define CGI_TIMEOUT 5
 # define DEBUG 0
 
 # define RESET   "\033[0m"
@@ -175,6 +176,7 @@ class Server
 		void	handleCGI(Client *client, ResolvedConfig &config);
 		void	handleCGIRead(Client *client, int fd);
 		void	handleCGIWrite(Client *client, int fd);
+		void	checkCGITimeout(void);
 
 		ResolvedConfig	findResolved(Client *client);
 

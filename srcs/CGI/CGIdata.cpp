@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/15 18:58:13 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 00:49:57 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:32:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,4 +63,12 @@ void	CGIdata::setBody(std::string const &body) {
 
 void	CGIdata::setPid(int const &pid) {
 	this->pid_ = pid;
+}
+
+time_t const	&CGIdata::getStartTime() const {
+	return (this->startTime_);
+}
+
+void	CGIdata::setStartTime(time_t time) {
+	this->startTime_ = time;
 }

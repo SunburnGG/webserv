@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 02:54:24 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 04:41:59 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,7 +108,42 @@
 //     return (response);
 // }
 
+bool	CGI::checkCGI(Client *client, ResolvedConfig &config) {
+
+	Request		request = client->getRequestParsed();
+	std::string	version = request.getVersion();
+    std::string uri      = request.getUri();
+    std::string resource = Response::findResource(uri);
+    std::string fullPath = config.root_ + resource;
+    std::string cgi      = request.getCGI();
+    std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
+
+    // Check if body size it too big
+    if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size()) {
+		client->setResponse(sendError(413, config, version));
+		return (true);
+    }
+    struct stat stats;
+    // Check if exec bin exists
+    if (stat(path.c_str(), &stats) == -1) {
+        client->setResponse(sendError(404, config, version));
+		return (true) ;
+    }   
+	// Check if script exists
+    if (stat(fullPath.c_str(), &stats) == -1) {
+        client->setResponse(sendError(404, config, version));
+		return (true) ;
+    }
+	// Check if script can exec
+    if (access(fullPath.c_str(), X_OK) == -1) {
+        client->setResponse(sendError(403, config, version));
+		return (true) ;
+    }
+	return (false);
+}
+
 void    CGI::initCGI(Client *client, Server &server) {
+
     // Initialising pipes for CGI
 	int	status;
 	int parentFd[2], childFd[2];
@@ -122,16 +157,6 @@ void    CGI::initCGI(Client *client, Server &server) {
 	if (status == -1) {
 		throw PipeFailure();
 	}
-
-	// Making fds non blocking
-    // status = fcntl(parentFd[1], F_SETFL, O_NONBLOCK);
-    // if (status == -1) {
-    // 	throw Server::FcntlFailure();
-	// }
-    // status = fcntl(childFd[0], F_SETFL, O_NONBLOCK);
-    // if (status == -1) {
-    // 	throw Server::FcntlFailure();
-	// }
 
 	// Add fds to poll
 	server.addFdPoll(parentFd[1]);
@@ -156,11 +181,17 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 	std::string	version = request.getVersion();
 	CGIdata		*cgi	= client->getCGI();
 
+	std::string uri      = request.getUri();
+	std::string resource = Response::findResource(uri);
+	std::string fullPath = config.root_ + resource;
+	std::string cgiType  = request.getCGI();
+	std::string path 	 = config.CGI_[cgiType].substr(1, config.CGI_[cgiType].size() - 1);
+
 	int status;
 	pid_t pid = fork();
 	if (pid == -1) {
 		client->setResponse(sendError(500, config, version));
-		return (deleteCGI(client));
+		deleteCGI(client);
 	}
 	cgi->setPid(pid);
 	if (pid == 0) {
@@ -197,11 +228,6 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 			exit(1);
 		}	
 	
-		std::string uri      = request.getUri();
-		std::string resource = Response::findResource(uri);
-		std::string fullPath = config.root_ + resource;
-   		std::string cgi      = request.getCGI();
-   		std::string path 	 = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
 		char        **envp	 = buildEnv(request);
 		char		*argv[]	 = {(char *)path.c_str(), (char *)fullPath.c_str(), NULL};
 		
@@ -210,15 +236,15 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 		perror("Error: CGI: Failed to execve");
 		exit(1);
 	}
-	else {
-		status = close(cgi->getParentRead());
-		if (status == -1)
-			throw Server::CloseFailure();
-		status = close(cgi->getChildWrite());
-		if (status == -1)
-			throw Server::CloseFailure();
-		client->setState(CGI_WRITING);
-	}
+	status = close(cgi->getParentRead());
+	if (status == -1)
+		throw Server::CloseFailure();
+	status = close(cgi->getChildWrite());
+	if (status == -1)
+		throw Server::CloseFailure();
+	
+	cgi->setStartTime(time(NULL));
+	client->setState(CGI_WRITING);
 }
 
 std::vector<std::string>   CGI::createEnv(Request &request) {

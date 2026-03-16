@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 03:17:47 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 04:41:06 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -217,6 +217,39 @@ void	Server::parseRequest(Client *client) {
 	client->setRequestParsed(parsedRequest);
 }
 
+void	Server::checkCGITimeout() {
+
+    time_t now = time(NULL);
+    for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
+
+        Client *client = it->second;
+        CGIdata *cgi = client->getCGI();
+
+        if (!cgi)
+            continue;
+        if (now - cgi->getStartTime() > CGI_TIMEOUT) {
+
+            kill(cgi->getPid(), SIGKILL);
+            waitpid(cgi->getPid(), NULL, 0);
+
+            close(cgi->getParentWrite());
+            close(cgi->getChildRead());
+            delFdPoll(cgi->getParentWrite());
+            delFdPoll(cgi->getChildRead());
+
+            cgiPipes_.erase(cgi->getParentWrite());
+            cgiPipes_.erase(cgi->getChildRead());
+
+            std::string version = client->getRequestParsed().getVersion();
+			ResolvedConfig config = findResolved(client);
+            client->setResponse(sendError(504, config, version));
+
+            client->setState(WRITING);
+            setEventPoll(client->getFd(), POLLOUT);
+        }
+    }
+}
+
 bool	Server::isCGI(Client *client, ResolvedConfig &config) {
 	
 	Request 							request = client->getRequestParsed();
@@ -231,16 +264,21 @@ bool	Server::isCGI(Client *client, ResolvedConfig &config) {
 
 void	Server::handleCGI(Client *client, ResolvedConfig &config) {
 	
+	// Error checks
+	if (CGI::checkCGI(client, config)) {
+		client->setState(WRITING);
+		setEventPoll(client->getFd(), POLLOUT);
+		return ;
+	}
 	// Create pipes for CGI and exec
 	CGI::initCGI(client, *this);
+	// Perform CGI
+	CGI::doCGI(client, config);
 
 	// Make CGI pipe fd refer to a client
 	CGIdata	*cgi = client->getCGI();
 	cgiPipes_[cgi->getParentWrite()] = client;
 	cgiPipes_[cgi->getChildRead()] = client;
-
-	// Perform CGI
-	CGI::doCGI(client, config);
 	
 	// Changing event for fd
 	setEventPoll(cgi->getParentWrite(), POLLOUT);
@@ -426,6 +464,9 @@ void	Server::run() {
 	std::cout << GREEN << "Webserv: Ready" << RESET << std::endl;
 	while (g_running) {
 
+		// Check for any timeouts
+		checkCGITimeout();
+
 		// Poll
 		int status = poll(pollFds_.data(), pollFds_.size(), -1); // -1 makes poll wait until there is an event in a fd
 		if (status == -1) {
@@ -498,19 +539,9 @@ void	Server::run() {
 	}
 }
 
-// void Server::shutdown() {
-// 	for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
-// 		close(it->first);
-// 		delete it->second;
-// 	}
-// 	std::cout << std::endl;
-// 	std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
-// }
-
 void Server::shutdown() {
     std::cout << std::endl;
 
-    // Fermer tous les clients
     for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
         Client *client = it->second;
         if (!client) 
@@ -518,29 +549,25 @@ void Server::shutdown() {
 
         CGIdata *cgi = client->getCGI();
         if (cgi) {
-            // Fermer tous les FDs CGI
             close(cgi->getParentRead());
             close(cgi->getParentWrite());
             close(cgi->getChildRead());
             close(cgi->getChildWrite());
 
-            // Tuer le processus CGI si encore vivant
             if (cgi->getPid() > 0) {
                 kill(cgi->getPid(), SIGKILL);
-                waitpid(cgi->getPid(), NULL, 0); // récupère le status du fils pour éviter zombie
+                waitpid(cgi->getPid(), NULL, 0);
             }
 
             delete cgi;
             client->setCGI(NULL);
         }
 
-        // Fermer le FD du client
         close(it->first);
         delete client;
     }
     clients_.clear();
 
-    // Supprimer les FDs des pipes restants (au cas où)
     for (std::map<int, Client*>::iterator it = cgiPipes_.begin(); it != cgiPipes_.end(); ++it) {
         close(it->first);
     }

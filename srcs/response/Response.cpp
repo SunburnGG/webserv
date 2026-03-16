@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/11 13:21:32 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:55:05 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,12 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	struct stat stats;
 	std::string	version = request.getVersion();
 	
+	// Unknown Method
+	if (unknownMethod(request.getMethod())) {
+		this->response_ = sendError(403, config, version);
+		return ;
+	}
+
 	// Not Allowed Method
 	if (!allowedMethod(request.getMethod(), config.methods_)) {
 		this->response_ = sendError(405, config, version);
@@ -149,6 +155,13 @@ Response::Response(Request &request, ResolvedConfig &config) {
 Response::~Response() {
 }
 
+bool	Response::unknownMethod(std::string const &method) {
+	
+	if (method != "GET" && method != "POST" && method != "DELETE")
+		return (true);
+	return (false);
+}
+
 bool	Response::allowedMethod(std::string const &method, std::vector<std::string> &configMethod) {
 
 	for (std::vector<std::string>::iterator it = configMethod.begin(); it != configMethod.end(); ++it) {
@@ -204,6 +217,8 @@ std::string	Response::getStatusMsg(int &statusCode) {
 			return ("Method Not Allowed");
 		case 500:
 			return ("Internal Server Error");
+		case 504:
+			return ("Gateway Timeout");
 		default:
 			return ("Error");
 	}

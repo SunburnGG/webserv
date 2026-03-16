@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:34 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 01:21:44 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 04:41:20 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,8 +32,9 @@ class Server;
 class CGI {
 
 	public:
+		bool static	checkCGI(Client *client, ResolvedConfig &config);
 		void static initCGI(Client *client, Server &server);
-		void static	doCGI(Client *client, ResolvedConfig &config);
+		void static doCGI(Client *client, ResolvedConfig &config);
 		char static	**buildEnv(Request &request);
 		void static	deleteCGI(Client *client);
 		std::string	static buildCGIResponse(std::string &version, int statusCode, std::string &body);	

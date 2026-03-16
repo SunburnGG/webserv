@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/15 18:38:23 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 00:49:19 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:32:27 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,7 @@
 # define CGIDATA_HPP
 
 # include "CGI.hpp"
+# include <ctime>
 
 class CGIdata {
 
@@ -34,6 +35,9 @@ class CGIdata {
 		void	setBody(std::string const &body);
 		void	setPid(int const &fd);
 
+		time_t const	&getStartTime() const;
+		void			setStartTime(time_t time);
+
 	private:
 		CGIdata(CGIdata &other);
 		CGIdata &operator=(CGIdata &other);
@@ -46,6 +50,8 @@ class CGIdata {
 		std::string	body_;
 		size_t		bytesSent_;
 		std::string	response_;
+		
+		time_t		startTime_;
 };
 
 #endif

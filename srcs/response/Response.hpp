@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/11 13:01:20 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:54:57 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,6 +40,7 @@ class Response {
 		std::string	const 	&getResponse(void) const	{ return (this->response_); };
 
 	private:
+		bool		unknownMethod(std::string const &method);
 		bool		allowedMethod(std::string const &method, std::vector<std::string> &configMethod);
 		std::string	getContentType(std::string path);
 		std::string	buildResponse(std::string version, int statusCode, std::string redirectPath);
