@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 11:07:41 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 11:16:31 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -231,8 +231,10 @@ void	Server::checkCGITimeout() {
             kill(cgi->getPid(), SIGKILL);
             waitpid(cgi->getPid(), NULL, 0);
 
-            close(cgi->getParentWrite());
-            close(cgi->getChildRead());
+            if (close(cgi->getParentWrite()) == -1)
+				throw CloseFailure();
+            if (close(cgi->getChildRead()) == -1)
+				throw CloseFailure();
             delFdPoll(cgi->getParentWrite());
             delFdPoll(cgi->getChildRead());
 
@@ -513,12 +515,10 @@ void	Server::run() {
 					continue ;
 				}
 				ClientState clientState = client->getState();
-				if ((pollFds_[i].revents & POLLOUT) && (clientState == CGI_WRITING)) {
+				if ((pollFds_[i].revents & POLLOUT) && (clientState == CGI_WRITING))
 					handleCGIWrite(client, listeningFd);
-				}
-				if ((pollFds_[i].revents & POLLIN) && (clientState == CGI_READING)) {
+				if ((pollFds_[i].revents & POLLIN) && (clientState == CGI_READING))
 					handleCGIRead(client, listeningFd);
-				}
 				continue ;
 			}
 			// listeningFd is a client socket
@@ -546,10 +546,14 @@ void Server::shutdown() {
 
         CGIdata *cgi = client->getCGI();
         if (cgi) {
-            close(cgi->getParentRead());
-            close(cgi->getParentWrite());
-            close(cgi->getChildRead());
-            close(cgi->getChildWrite());
+            if (close(cgi->getParentRead()) == -1)
+				throw CloseFailure();
+            if (close(cgi->getParentWrite()) == -1)
+				throw CloseFailure();
+            if (close(cgi->getChildRead()) == -1)
+				throw CloseFailure();
+            if (close(cgi->getChildWrite()) == -1)
+				throw CloseFailure();
 
             if (cgi->getPid() > 0) {
                 kill(cgi->getPid(), SIGKILL);
@@ -560,13 +564,15 @@ void Server::shutdown() {
             client->setCGI(NULL);
         }
 
-        close(it->first);
+        if (close(it->first) == -1)
+			throw CloseFailure();
         delete client;
     }
     clients_.clear();
 
     for (std::map<int, Client*>::iterator it = cgiPipes_.begin(); it != cgiPipes_.end(); ++it) {
-        close(it->first);
+        if (close(it->first) == -1)
+			throw CloseFailure();
     }
     cgiPipes_.clear();
     pollFds_.clear();
