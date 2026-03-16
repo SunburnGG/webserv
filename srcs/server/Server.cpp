@@ -6,7 +6,11 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
+<<<<<<< HEAD
 /*   Updated: 2026/03/16 14:33:15 by dkittaya         ###   ########.fr       */
+=======
+/*   Updated: 2026/03/16 14:49:59 by dkittaya         ###   ########.fr       */
+>>>>>>> a62c849
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -489,11 +493,16 @@ void	Server::run() {
 			
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
+<<<<<<< HEAD
 				if (clients_.count(listeningFd)) {
 					if (clients_[listeningFd]->getCGI() != NULL)
 						CGI::deleteCGI(clients_[listeningFd]);
 					removeClient(listeningFd);
 				}
+=======
+				if (clients_.count(listeningFd))
+					removeClient(listeningFd);
+>>>>>>> a62c849
 				i--;
 				continue;
 			}
