@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 17:21:32 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 17:31:10 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -565,7 +565,6 @@ void Server::shutdown() {
         CGIdata *cgi = client->getCGI();
         if (cgi) {
 
-
 			if (cgi->getParentRead() != -1) {
 				if (close(cgi->getParentRead()) == -1)
 					throw CloseFailure();
@@ -582,16 +581,6 @@ void Server::shutdown() {
 				if (close(cgi->getChildWrite()) == -1)
 					throw CloseFailure();
 			}
-
-            // if (close(cgi->getParentRead()) == -1)
-			// 	throw CloseFailure();
-            // if (close(cgi->getParentWrite()) == -1)
-			// 	throw CloseFailure();
-            // if (close(cgi->getChildRead()) == -1)
-			// 	throw CloseFailure();
-            // if (close(cgi->getChildWrite()) == -1)
-			// 	throw CloseFailure();
-
             if (cgi->getPid() > 0) {
                 kill(cgi->getPid(), SIGKILL);
                 waitpid(cgi->getPid(), NULL, 0);
@@ -605,13 +594,7 @@ void Server::shutdown() {
 			throw CloseFailure();
         delete client;
     }
-    clients_.clear();
-
-    for (std::map<int, Client*>::iterator it = cgiPipes_.begin(); it != cgiPipes_.end(); ++it) {
-        if (close(it->first) == -1)
-			throw CloseFailure();
-    }
-	
+    clients_.clear();	
     cgiPipes_.clear();
     pollFds_.clear();
 
