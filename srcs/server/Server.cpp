@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 17:31:10 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 17:34:45 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -500,7 +500,6 @@ void	Server::run() {
 
 			// Fd where an event occured
 			int	listeningFd = pollFds_[i].fd;
-			std::cout << "listen fd " << listeningFd << std::endl;
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
 				if (clients_.count(listeningFd)) {
