@@ -70,7 +70,7 @@ curl -s -w "Static: %{time_total}s\n" http://localhost:8080/ &
 wait
 
 for i in 1 2 3 4 5; do
-  curl -s -w "CGI $i: %{time_total}s\n" -o /dev/null "http://localhost:8080/cgi-test/test.py?id=$i" &
+  curl -s -w "CGI $i: %{time_total}s\n" -o /dev/null "http://localhost:8080/cgi-test/another_test.py?id=$i" &
 done
 wait
 
