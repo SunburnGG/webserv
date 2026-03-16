@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 11:16:31 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 12:36:36 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -190,9 +190,9 @@ void	Server::handleResponse(Client *client) {
 	// Counting bytes sent
 	if (bytes_sent > 0)
 		client->setBytesSent(clientBytesSent + bytes_sent);
-	
+
 	// Client received complete response
-	if (client->getBytesSent() == response.size()) 
+	if (bytes_sent == 0 && client->getBytesSent() == response.size()) 
 	{
 		removeClient(clientFd);
 		if (DEBUG)
@@ -292,7 +292,7 @@ void	Server::handleCGIWrite(Client *client, int fd) {
 	CGIdata		*cgi	= client->getCGI();
 
 	int status = write(fd, body.c_str(), body.size());
-	if (status == -1) {
+	if (status == -1 || status == 0) {
 		CGI::deleteCGI(client);
 		removeClient(client->getFd());
 		throw WriteFailure();
@@ -324,27 +324,30 @@ void	Server::handleCGIRead(Client *client, int fd) {
 		removeClient(client->getFd());
 		throw ReadFailure();
 	}
+	if (bytesRead == 0)
+	{
 
-	int status = waitpid(cgi->getPid(), NULL, 0);
-	if (status == -1) {
-		CGI::deleteCGI(client);
-		removeClient(client->getFd());
-		throw CGI::WaitpidFailure();
+		int status = waitpid(cgi->getPid(), NULL, 0);
+		if (status == -1) {
+			CGI::deleteCGI(client);
+			removeClient(client->getFd());
+			throw CGI::WaitpidFailure();
+		}
+
+		std::string version = request.getVersion();
+		client->setResponse(CGI::buildCGIResponse(version, 200, response));
+
+		delFdPoll(fd);
+		cgiPipes_.erase(fd);
+		status = close(fd);
+		if (status == -1) {
+			removeClient(client->getFd());
+			throw CloseFailure();
+		}
+
+		client->setState(WRITING);
+		setEventPoll(client->getFd(), POLLOUT);
 	}
-
-	std::string version = request.getVersion();
-	client->setResponse(CGI::buildCGIResponse(version, 200, response));
-
-	delFdPoll(fd);
-	cgiPipes_.erase(fd);
-	status = close(fd);
-	if (status == -1) {
-		removeClient(client->getFd());
-		throw CloseFailure();
-	}
-
-	client->setState(WRITING);
-	setEventPoll(client->getFd(), POLLOUT);
 }
 
 bool	Server::createResponse(Client *client, ResolvedConfig &resolvedConfig) {
