@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 13:38:24 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:02:20 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,6 +21,7 @@
 # include "../request/Request.hpp"
 # include "../response/Response.hpp"
 # include "../CGI/CGI.hpp"
+# include "../CGI/CGIdata.hpp"
 # include <iostream>
 # include <exception>
 # include <map>
@@ -51,6 +52,8 @@
 
 extern volatile sig_atomic_t g_running;
 
+class Client;
+
 // Server va creer les sockets, bind, listen, accept...
 class Server
 {
@@ -59,9 +62,15 @@ class Server
 		~Server();
 
 		void	run();
-		
-		std::map<int, std::vector<const ServerConfig *> > const	&getPortIsConfig() const { return(this->portIsConfig_); };
-		std::map<int, int> const							&getSocketIsPort() const { return(this->socketIsPort_); };
+
+		std::map<int, std::vector<const ServerConfig *> >	const &getPortIsConfig() const { return(this->portIsConfig_); };
+		std::map<int, int>									const &getSocketIsPort() const { return(this->socketIsPort_); };
+
+		void	addFdPoll(int fd);
+		void	delFdPoll(int fd);
+		void	setEventPoll(int fd, int event);
+		int		acceptClient(int fd);
+		void	closeClient(int clientFd);
 
 		class SocketCreateFailure : public std::exception {
 			public:
@@ -133,6 +142,20 @@ class Server
 				}
 		};	
 
+		class WriteFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: Failed to write");
+				}
+		};
+
+		class ReadFailure : public std::exception {
+			public:
+				virtual const char	*what() const throw() {
+					return ("Error: Failed to read");
+				}
+		};			
+
 	private:
 		Server();
 		Server(Server const &other);
@@ -140,19 +163,18 @@ class Server
 
 		void	removeClient(int fd);
 		void	shutdown(void);
-
-		void	addFdPoll(int fd);
-		void	delFdPoll(int fd);
-		int		acceptClient(int fd);
-		void	closeClient(int clientFd);
-			
+		
 		void	handleRequest(Client *client, pollfd &pollFd);
 		bool	isRequestComplete(std::string &request);
 		void	parseRequest(Client *client);
 
 		void	handleResponse(Client *client);
 		bool	createResponse(Client *client, ResolvedConfig &resolvedConfig);
+		
 		bool	isCGI(Client *client, ResolvedConfig &config);
+		void	handleCGI(Client *client, ResolvedConfig &config);
+		void	handleCGIRead(Client *client, int fd);
+		void	handleCGIWrite(Client *client, int fd);
 
 		ResolvedConfig	findResolved(Client *client);
 
@@ -160,7 +182,8 @@ class Server
 		std::map<int, std::vector<const ServerConfig *> >	portIsConfig_;	// key=port, value=config
 		std::map<int, int>							socketIsPort_;	// key=socketFd, value=port
 		std::vector<pollfd>							pollFds_;
-		std::map<int, Client *>						clients_;		// key=clientFd, value=clientRequestData
-};
+		std::map<int, Client *>						clients_;		// key=clientFd, value=client
+		std::map<int, Client *>						cgiPipes_;		// key=pipeFd, value=client
+};		
 
 #endif

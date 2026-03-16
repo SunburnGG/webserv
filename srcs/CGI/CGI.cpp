@@ -3,110 +3,222 @@
 /*                                                        :::      ::::::::   */
 /*   CGI.cpp                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/12 14:10:01 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/16 02:54:24 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "CGI.hpp"
 
-std::string CGI::doCGI(Client *client, ResolvedConfig &config)
-{
-    Request		request	 = client->getRequestParsed();
-    std::string version	 = request.getVersion();
-    std::string uri      = request.getUri();
-    std::string resource = Response::findResource(uri);
-    std::string fullPath = config.root_ + resource;
+// std::string CGI::doCGI(Client *client, ResolvedConfig &config) {
+//     Request		request	 = client->getRequestParsed();
+//     std::string version	 = request.getVersion();
+//     std::string uri      = request.getUri();
+//     std::string resource = Response::findResource(uri);
+//     std::string fullPath = config.root_ + resource;
 
-    char        **envp	 = buildEnv(request);
-    std::string cgi      = request.getCGI();
+//     char        **envp	 = buildEnv(request);
+//     std::string cgi      = request.getCGI();
 
-    std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
+//     std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
     
-    // Check if body size it too big
-    if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size()) {
-        CGI::deleteEnv(envp);
-		return (sendError(413, config, version));
-    }
-    struct stat stats;
-    // Check if exec bin exists
-    if (stat(path.c_str(), &stats) == -1) {
-        CGI::deleteEnv(envp);
-        return (sendError(404, config, version));
-    }   
-	// Check if script exists
-    if (stat(fullPath.c_str(), &stats) == -1) {
-        CGI::deleteEnv(envp);
-        return (sendError(404, config, version));
-    }
-	// Check if script can exec
-    if (access(fullPath.c_str(), X_OK) == -1) {
-        CGI::deleteEnv(envp);
-        return (sendError(403, config, version));
-    }
+//     // Check if body size it too big
+//     if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size()) {
+//         CGI::deleteEnv(envp);
+// 		return (sendError(413, config, version));
+//     }
+//     struct stat stats;
+//     // Check if exec bin exists
+//     if (stat(path.c_str(), &stats) == -1) {
+//         CGI::deleteEnv(envp);
+//         return (sendError(404, config, version));
+//     }   
+// 	// Check if script exists
+//     if (stat(fullPath.c_str(), &stats) == -1) {
+//         CGI::deleteEnv(envp);
+//         return (sendError(404, config, version));
+//     }
+// 	// Check if script can exec
+//     if (access(fullPath.c_str(), X_OK) == -1) {
+//         CGI::deleteEnv(envp);
+//         return (sendError(403, config, version));
+//     }
 
-    // Creating pipes to receive response from child
-    int parentFd[2], childFd[2];
-    if (pipe(parentFd) == -1 || pipe(childFd) == -1) {
-        CGI::deleteEnv(envp);
-        return (sendError(500, config, version));
-    }
+//     // Creating pipes to receive response from child
+//     int parentFd[2], childFd[2];
+//     if (pipe(parentFd) == -1 || pipe(childFd) == -1) {
+//         CGI::deleteEnv(envp);
+//         return (sendError(500, config, version));
+//     }
 
-    pid_t pid = fork();
-    if (pid == -1) {
-        CGI::deleteEnv(envp);
-        return (sendError(500, config, version));
-    }
-    if (pid == 0) {
-        // Replacing STDIN by parent read fd and STDOUT by child write fd
-        dup2(parentFd[0], STDIN_FILENO);
-        dup2(childFd[1], STDOUT_FILENO);
+//     pid_t pid = fork();
+//     if (pid == -1) {
+//         CGI::deleteEnv(envp);
+//         return (sendError(500, config, version));
+//     }
+//     if (pid == 0) {
+//         // Replacing STDIN by parent read fd and STDOUT by child write fd
+//         dup2(parentFd[0], STDIN_FILENO);
+//         dup2(childFd[1], STDOUT_FILENO);
 
-		close(parentFd[0]);
-        close(parentFd[1]);
-        close(childFd[0]);
-        close(childFd[1]);
+// 		close(parentFd[0]);
+//         close(parentFd[1]);
+//         close(childFd[0]);
+//         close(childFd[1]);
 
-        char *argv[3];
-        argv[0] = new char [path.size() + 1];
-        argv[1] = new char [fullPath.size() + 1];
-        argv[0] = strcpy(argv[0], path.c_str());
-        argv[1] = strcpy(argv[1], fullPath.c_str());
-        argv[2] = NULL;
+//         char *argv[3];
+//         argv[0] = new char [path.size() + 1];
+//         argv[1] = new char [fullPath.size() + 1];
+//         argv[0] = strcpy(argv[0], path.c_str());
+//         argv[1] = strcpy(argv[1], fullPath.c_str());
+//         argv[2] = NULL;
 
-        execve(argv[0], argv, envp);
-        delete argv[1];
-		delete argv[0];
-        CGI::deleteEnv(envp);
-    }
-    std::string response;
-    char		buffer[BUFFER_SIZE];
-	std::string body = request.getBody();
+//         execve(argv[0], argv, envp);
+//         delete argv[1];
+// 		delete argv[0];
+//         CGI::deleteEnv(envp);
+//     }
+//     std::string response;
+//     char		buffer[BUFFER_SIZE];
+// 	std::string body = request.getBody();
 
-    // Closing unused fds
-    close(parentFd[0]);
-    close(childFd[1]);
+//     // Closing unused fds
+//     close(parentFd[0]);
+//     close(childFd[1]);
 
-    // Send request body to child
-    write(parentFd[1], body.c_str(), body.size());
+//     // Send request body to child
+//     write(parentFd[1], body.c_str(), body.size());
 
-    // Read child response
-	int bytes_read = 1;
-    while (bytes_read > 0) {
-		bytes_read = read(childFd[0], buffer, BUFFER_SIZE);
-        response.append(buffer, bytes_read);
+//     // Read child response
+// 	int bytes_read = 1;
+//     while (bytes_read > 0) {
+// 		bytes_read = read(childFd[0], buffer, BUFFER_SIZE);
+//         response.append(buffer, bytes_read);
+// 	}
+//     waitpid(pid, NULL, 0);
+
+//     // Closing fds and delete
+//     close(parentFd[1]);
+//     close(childFd[0]);
+// 	CGI::deleteEnv(envp);
+
+// 	response = CGI::buildCGIResponse(version, 200, response);
+//     return (response);
+// }
+
+void    CGI::initCGI(Client *client, Server &server) {
+    // Initialising pipes for CGI
+	int	status;
+	int parentFd[2], childFd[2];
+
+	// Creating parent and child pipes to communicate
+	status = pipe(parentFd);
+	if (status == -1) {
+		throw PipeFailure();
 	}
-    waitpid(pid, NULL, 0);
+	status = pipe(childFd);
+	if (status == -1) {
+		throw PipeFailure();
+	}
 
-    // Closing fds and delete
-    close(parentFd[1]);
-    close(childFd[0]);
-	CGI::deleteEnv(envp);
+	// Making fds non blocking
+    // status = fcntl(parentFd[1], F_SETFL, O_NONBLOCK);
+    // if (status == -1) {
+    // 	throw Server::FcntlFailure();
+	// }
+    // status = fcntl(childFd[0], F_SETFL, O_NONBLOCK);
+    // if (status == -1) {
+    // 	throw Server::FcntlFailure();
+	// }
 
-	response = CGI::buildCGIResponse(version, 200, response);
-    return (response);
+	// Add fds to poll
+	server.addFdPoll(parentFd[1]);
+	server.addFdPoll(childFd[0]);
+	server.setEventPoll(parentFd[1], 0);
+	server.setEventPoll(childFd[0], 0);
+	
+	// Create a data struct for client
+	CGIdata *cgi = new CGIdata;
+	cgi->setParentRead(parentFd[0]);
+	cgi->setParentWrite(parentFd[1]);
+	cgi->setChildRead(childFd[0]);
+	cgi->setChildWrite(childFd[1]);
+	client->setCGI(cgi);
+
+	client->setState(CGI_INIT);
+}
+
+void	CGI::doCGI(Client *client, ResolvedConfig &config) {
+	
+	Request		request = client->getRequestParsed();
+	std::string	version = request.getVersion();
+	CGIdata		*cgi	= client->getCGI();
+
+	int status;
+	pid_t pid = fork();
+	if (pid == -1) {
+		client->setResponse(sendError(500, config, version));
+		return (deleteCGI(client));
+	}
+	cgi->setPid(pid);
+	if (pid == 0) {
+        // Replacing STDIN by parent read fd and STDOUT by child write fd
+        status = dup2(cgi->getParentRead(), STDIN_FILENO);
+		if (status == -1) {
+			perror("Error: CGI: Failed to dup2");
+			exit(1);
+		}
+        status = dup2(cgi->getChildWrite(), STDOUT_FILENO);
+		if (status == -1) {
+			perror("Error: CGI: Failed to dup2");
+			exit(1);
+		}
+		
+		status = close(cgi->getParentRead());
+		if (status == -1) {
+			perror("Error: CGI: Failed to close");
+			exit(1);
+		}
+        status = close(cgi->getParentWrite());
+		if (status == -1) {
+			perror("Error: CGI: Failed to close");
+			exit(1);
+		}
+        status = close(cgi->getChildRead());
+		if (status == -1) {
+			perror("Error: CGI: Failed to close");
+			exit(1);
+		}		
+        status = close(cgi->getChildWrite());
+		if (status == -1) {
+			perror("Error: CGI: Failed to close");
+			exit(1);
+		}	
+	
+		std::string uri      = request.getUri();
+		std::string resource = Response::findResource(uri);
+		std::string fullPath = config.root_ + resource;
+   		std::string cgi      = request.getCGI();
+   		std::string path 	 = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
+		char        **envp	 = buildEnv(request);
+		char		*argv[]	 = {(char *)path.c_str(), (char *)fullPath.c_str(), NULL};
+		
+		execve(argv[0], argv, envp);
+		deleteEnv(envp);
+		perror("Error: CGI: Failed to execve");
+		exit(1);
+	}
+	else {
+		status = close(cgi->getParentRead());
+		if (status == -1)
+			throw Server::CloseFailure();
+		status = close(cgi->getChildWrite());
+		if (status == -1)
+			throw Server::CloseFailure();
+		client->setState(CGI_WRITING);
+	}
 }
 
 std::vector<std::string>   CGI::createEnv(Request &request) {
@@ -178,7 +290,7 @@ void    CGI::deleteEnv(char **envp) {
 }
 
 std::string	CGI::buildCGIResponse(std::string &version, int statusCode, std::string &body) {
-	
+
 	std::stringstream	response;
 
 	response << version << " ";
@@ -189,7 +301,24 @@ std::string	CGI::buildCGIResponse(std::string &version, int statusCode, std::str
 	return (response.str());
 }
 
-CGI::~CGI()
-{
-    return ;
+void	CGI::deleteCGI(Client *client) {
+	
+	CGIdata	*cgi = client->getCGI();
+
+	int status;
+	if (cgi != NULL) {
+		status = close(cgi->getParentRead());
+		if (status == -1)
+			throw Server::CloseFailure();
+		status = close(cgi->getParentWrite());
+		if (status == -1)
+			throw Server::CloseFailure();
+		status = close(cgi->getChildRead());
+		if (status == -1)
+			throw Server::CloseFailure();
+		status = close(cgi->getChildWrite());
+		if (status == -1)
+			throw Server::CloseFailure();
+		delete cgi;
+	}
 }

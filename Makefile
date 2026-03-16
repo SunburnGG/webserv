@@ -6,7 +6,7 @@
 #    By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/02/16 14:21:41 by dkittaya          #+#    #+#              #
-#    Updated: 2026/03/02 18:13:47 by dkittaya         ###   ########.fr        #
+#    Updated: 2026/03/16 01:07:25 by dkittaya         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -22,6 +22,7 @@ SRCS_PATH	=	srcs/
 
 SRCS		=	$(SRCS_PATH)main.cpp					\
 				$(SRCS_PATH)CGI/CGI.cpp					\
+				$(SRCS_PATH)CGI/CGIdata.cpp				\
 				$(SRCS_PATH)client/Client.cpp			\
 				$(SRCS_PATH)Parsing/ConfigParser.cpp	\
 				$(SRCS_PATH)Parsing/ConfigResolver.cpp	\

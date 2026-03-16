@@ -3,95 +3,75 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 16:09:01 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/09 12:52:33 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/16 01:11:16 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Client.hpp"
 
-Client::Client(int fd, int port) : clientFd_(fd), port_(port), bytesSent_(0), requestBuffer_(), responseBuffer_(), state_(READING) 
-{
+Client::Client(int fd, int port) : clientFd_(fd), port_(port), bytesSent_(0), requestBuffer_(), responseBuffer_(), state_(READING), cgi_(NULL) {
     return ;
 }
 
-Client::Client(Client const &other)
-{
-    (void)other;
+Client::~Client() {
     return ;
 }
 
-
-Client &Client::operator=(Client const &other)
-{
-    (void)other;
-    return (*this);
+int Client::getFd() const { 
+    return (clientFd_); 
 }
 
-Client::~Client() 
-{
-    return ;
+int Client::getPort() const { 
+    return (port_); 
 }
 
-
-int Client::getFd() const 
-{ 
-    return clientFd_; 
+size_t Client::getBytesSent() const { 
+    return (bytesSent_); 
 }
 
-int Client::getPort() const 
-{ 
-    return port_; 
+ClientState Client::getState() const { 
+    return (state_); 
 }
 
-size_t Client::getBytesSent() const 
-{ 
-    return bytesSent_; 
+const std::string& Client::getRequestRaw() const { 
+    return (requestBuffer_); 
 }
 
-ClientState Client::getState() const 
-{ 
-    return state_; 
+const std::string& Client::getResponse() const { 
+    return (responseBuffer_); 
 }
 
-const std::string& Client::getRequestRaw() const 
-{ 
-    return requestBuffer_; 
+const Request& Client::getRequestParsed() const { 
+    return (requestParsed_); 
 }
 
-const std::string& Client::getResponse() const 
-{ 
-    return responseBuffer_; 
+CGIdata *Client::getCGI() const {
+    return (cgi_);
 }
 
-const Request& Client::getRequestParsed() const 
-{ 
-    return requestParsed_; 
-}
-
-void Client::setState(ClientState state) 
-{ 
+void Client::setState(ClientState state) { 
     state_ = state; 
 }
 
-void Client::setBytesSent(size_t bytes) 
-{ 
+void Client::setBytesSent(size_t bytes) { 
     bytesSent_ = bytes; 
 }
 
-void Client::setRequestParsed(const Request& request) 
-{ 
+void Client::setRequestParsed(const Request& request) { 
     requestParsed_ = request; 
 }
 
-void Client::setResponse(const std::string& response) 
-{ 
+void Client::setResponse(const std::string& response) { 
     responseBuffer_ = response; 
 }
 
-void Client::appendRequest(const char* data, size_t size) 
-{
+void Client::setCGI(CGIdata *cgi) {
+    cgi_ = cgi;
+}
+
+void Client::appendRequest(const char* data, size_t size) {
     requestBuffer_.append(data, size);
 }

@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/12 15:11:04 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 03:17:47 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_() {
+Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), cgiPipes_() {
 	
 	std::cout << GREEN << "Webserv: Initialization..." << RESET << std::endl;
 	// Fills portIsConfig map
@@ -122,6 +122,15 @@ void	Server::delFdPoll(int fd) {
     }
 }
 
+void	Server::setEventPoll(int fd, int event) {
+	for (size_t i = 0; i < pollFds_.size(); ++i) {
+		if (pollFds_[i].fd == fd) {
+			pollFds_[i].events = event;
+			return ;
+		}
+	}
+}
+
 int		Server::acceptClient(int fd) {
 
 	sockaddr_storage	clientAddress;
@@ -211,13 +220,92 @@ void	Server::parseRequest(Client *client) {
 bool	Server::isCGI(Client *client, ResolvedConfig &config) {
 	
 	Request 							request = client->getRequestParsed();
-	std::map<std::string, std::string>	cgi = config.CGI_;
+	std::map<std::string, std::string>	cgi 	= config.CGI_;
 	std::string							cgiType = request.getCGI();
 
 	std::map<std::string, std::string>::iterator pos = cgi.find(cgiType);
 	if (pos != cgi.end())
 		return (true);
 	return (false);
+}
+
+void	Server::handleCGI(Client *client, ResolvedConfig &config) {
+	
+	// Create pipes for CGI and exec
+	CGI::initCGI(client, *this);
+
+	// Make CGI pipe fd refer to a client
+	CGIdata	*cgi = client->getCGI();
+	cgiPipes_[cgi->getParentWrite()] = client;
+	cgiPipes_[cgi->getChildRead()] = client;
+
+	// Perform CGI
+	CGI::doCGI(client, config);
+	
+	// Changing event for fd
+	setEventPoll(cgi->getParentWrite(), POLLOUT);
+}
+
+void	Server::handleCGIWrite(Client *client, int fd) {
+
+	Request		request = client->getRequestParsed();
+	std::string	body	= request.getBody();
+	CGIdata		*cgi	= client->getCGI();
+
+	int status = write(fd, body.c_str(), body.size());
+	if (status == -1) {
+		CGI::deleteCGI(client);
+		removeClient(client->getFd());
+		throw WriteFailure();
+	}
+	delFdPoll(fd);
+	cgiPipes_.erase(fd);
+	status = close(fd);
+	if (status == -1) {
+		removeClient(client->getFd());
+		throw CloseFailure();
+	}
+
+	client->setState(CGI_READING);
+	setEventPoll(cgi->getChildRead(), POLLIN);
+}
+
+void	Server::handleCGIRead(Client *client, int fd) {
+
+	std::string response;
+	char		buffer[BUFFER_SIZE];
+	Request		request = client->getRequestParsed();
+	CGIdata		*cgi 	= client->getCGI();
+
+	int	bytesRead;
+	while ((bytesRead = read(fd, buffer, BUFFER_SIZE)) > 0)
+		response.append(buffer, bytesRead);
+	if (bytesRead == -1) {
+		CGI::deleteCGI(client);
+		removeClient(client->getFd());
+		throw ReadFailure();
+	}
+
+	int status = waitpid(cgi->getPid(), NULL, 0);
+	if (status == -1) {
+		CGI::deleteCGI(client);
+		removeClient(client->getFd());
+		throw CGI::WaitpidFailure();
+	}
+
+	std::string version = request.getVersion();
+	client->setResponse(CGI::buildCGIResponse(version, 200, response));
+
+	delFdPoll(fd);
+	cgiPipes_.erase(fd);
+	status = close(fd);
+	if (status == -1) {
+		removeClient(client->getFd());
+		throw CloseFailure();
+	}
+
+	client->setState(WRITING);
+	setEventPoll(client->getFd(), POLLOUT);
 }
 
 bool	Server::createResponse(Client *client, ResolvedConfig &resolvedConfig) {
@@ -301,7 +389,8 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 		ResolvedConfig resolvedConfig = findResolved(client);
 		if (isCGI(client, resolvedConfig)) {
 			std::cout << GREEN << "Webserv: Handling CGI" << RESET << std::endl;
-			client->setResponse(CGI::doCGI(client, resolvedConfig));
+			handleCGI(client, resolvedConfig);
+			return ;
 		}
 		else {
 			if (!createResponse(client, resolvedConfig)) {
@@ -324,6 +413,8 @@ void Server::removeClient(int fd)  {
 		throw CloseFailure();
     std::map<int, Client*>::iterator it = clients_.find(fd);
     if (it != clients_.end()) {
+		if (clients_[fd]->getCGI() != NULL)
+			delete clients_[fd]->getCGI();
         delete it->second;
         clients_.erase(it);
     }
@@ -356,6 +447,8 @@ void	Server::run() {
 			
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
+				// if (clients_[listeningFd]->getCGI() != NULL)
+				// 	CGI::deleteCGI(clients_[listeningFd]);
 				removeClient(listeningFd);
 				i--;
 				continue;
@@ -373,14 +466,31 @@ void	Server::run() {
 				// Create a Client object to get track of its request and our response
 				clients_[clientFd] = new Client(clientFd, socketIsPort_[listeningFd]);
 			}
+			// listeningFd is a pipe fd
+			if (cgiPipes_.count(listeningFd)) {
+				Client		*client = cgiPipes_[listeningFd];
+				if (!client) {
+					delFdPoll(listeningFd);
+					cgiPipes_.erase(listeningFd);
+					continue ;
+				}
+				ClientState clientState = client->getState();
+				if ((pollFds_[i].revents & POLLOUT) && (clientState == CGI_WRITING)) {
+					handleCGIWrite(client, listeningFd);
+				}
+				if ((pollFds_[i].revents & POLLIN) && (clientState == CGI_READING)) {
+					handleCGIRead(client, listeningFd);
+				}
+				continue ;
+			}
 			// listeningFd is a client socket
-			else {
+			if (clients_.count(listeningFd)) {
 				Client		*client = clients_[listeningFd];
+				if (!client)
+					continue ;
 				ClientState	clientState = client->getState();
-
 				if ((pollFds_[i].revents & POLLIN) && (clientState == READING))
 					handleRequest(client, pollFds_[i]);
-
 				if ((pollFds_[i].revents & POLLOUT) && (clientState == WRITING))
 					handleResponse(client);
 			}
@@ -388,13 +498,56 @@ void	Server::run() {
 	}
 }
 
+// void Server::shutdown() {
+// 	for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
+// 		close(it->first);
+// 		delete it->second;
+// 	}
+// 	std::cout << std::endl;
+// 	std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
+// }
+
 void Server::shutdown() {
-	for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
-		close(it->first);
-		delete it->second;
-	}
-	std::cout << std::endl;
-	std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
+    std::cout << std::endl;
+
+    // Fermer tous les clients
+    for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
+        Client *client = it->second;
+        if (!client) 
+            continue;
+
+        CGIdata *cgi = client->getCGI();
+        if (cgi) {
+            // Fermer tous les FDs CGI
+            close(cgi->getParentRead());
+            close(cgi->getParentWrite());
+            close(cgi->getChildRead());
+            close(cgi->getChildWrite());
+
+            // Tuer le processus CGI si encore vivant
+            if (cgi->getPid() > 0) {
+                kill(cgi->getPid(), SIGKILL);
+                waitpid(cgi->getPid(), NULL, 0); // récupère le status du fils pour éviter zombie
+            }
+
+            delete cgi;
+            client->setCGI(NULL);
+        }
+
+        // Fermer le FD du client
+        close(it->first);
+        delete client;
+    }
+    clients_.clear();
+
+    // Supprimer les FDs des pipes restants (au cas où)
+    for (std::map<int, Client*>::iterator it = cgiPipes_.begin(); it != cgiPipes_.end(); ++it) {
+        close(it->first);
+    }
+    cgiPipes_.clear();
+    pollFds_.clear();
+
+    std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
 }
 
 // Je parcours tous les pollFds en boucle en attendant un event
