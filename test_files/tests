@@ -39,19 +39,11 @@ CGI
 curl -v http://localhost:8080/cgi-bin/test.py
 curl -v "http://localhost:8080/cgi-bin/test.py?name=webserv&lang=cpp"
 curl -v -X POST http://localhost:8080/cgi-bin/test.py -H "Content-Type: application/x-www-form-urlencoded" -d "user=test&action=login"
-curl -v http://localhost:8080/cgi-bin/test.php
 curl -v http://localhost:8080/cgi-bin/inexistant.py
 
 
 Not allowed method
 curl -v -X DELETE http://localhost:8080/index.html
-
-
-HTTP Headers
-curl -i http://localhost:8080/
-curl -v -H "Connection: keep-alive" http://localhost:8080/
-curl -v -H "Connection: close" http://localhost:8080/
-curl -si http://localhost:8080/index.html | grep Content-Type
 
 
 Client body size
@@ -86,12 +78,10 @@ curl -v http://localhost:8080/../../../etc/passwd
 
 echo -e "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n" | nc localhost 8080
 
+Multiple servers
+curl -v http://localhost:8081/
+curl -v -X POST http://localhost:8081/oui -d "data"
 
 Stress
 siege -c 50 -t 10s http://localhost:8080/
 ab -n 1000 -c 10 http://localhost:8080/
-
-
-Multiple servers
-curl -v http://localhost:8081/
-curl -v -X POST http://localhost:8081/oui -d "data"
