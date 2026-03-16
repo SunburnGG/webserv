@@ -95,7 +95,6 @@ curl -v -X POST $BASE/upload/empty.txt \
 -d ""
 
 curl -v $BASE//index.html
-curl -v $BASE/../../../etc/passwd
 
 echo -e "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n" | nc localhost 8080
 

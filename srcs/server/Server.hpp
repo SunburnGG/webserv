@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 16:28:34 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 16:54:08 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@
 # define MAX_CONNECTIONS 10
 # define BUFFER_SIZE 4096
 # define CGI_TIMEOUT 5
-# define DEBUG 0
+# define DEBUG 1
 
 # define RESET   "\033[0m"
 # define RED     "\033[0;31m"

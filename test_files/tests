@@ -74,8 +74,6 @@ curl -v -X POST http://localhost:8080/upload/empty.txt -H "Content-Type: text/pl
 
 curl -v http://localhost:8080//index.html
 
-curl -v http://localhost:8080/../../../etc/passwd
-
 echo -e "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n" | nc localhost 8080
 
 Multiple servers

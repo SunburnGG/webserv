@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 11:06:40 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 17:18:00 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,9 +144,11 @@ void	CGI::doCGI(Client *client, ResolvedConfig &config) {
 	status = close(cgi->getParentRead());
 	if (status == -1)
 		throw Server::CloseFailure();
+	cgi->setParentRead(-1);
 	status = close(cgi->getChildWrite());
 	if (status == -1)
 		throw Server::CloseFailure();
+	cgi->setChildWrite(-1);
 	
 	// Start time for timeout and changing client state
 	cgi->setStartTime(time(NULL));
@@ -237,20 +239,23 @@ void	CGI::deleteCGI(Client *client) {
 	
 	CGIdata	*cgi = client->getCGI();
 
-	int status;
 	if (cgi != NULL) {
-		status = close(cgi->getParentRead());
-		if (status == -1)
-			throw Server::CloseFailure();
-		status = close(cgi->getParentWrite());
-		if (status == -1)
-			throw Server::CloseFailure();
-		status = close(cgi->getChildRead());
-		if (status == -1)
-			throw Server::CloseFailure();
-		status = close(cgi->getChildWrite());
-		if (status == -1)
-			throw Server::CloseFailure();
+		if (cgi->getParentRead() != -1) {
+			if (close(cgi->getParentRead()) == -1)
+				throw Server::CloseFailure();
+		}
+		if (cgi->getParentWrite() != -1) {
+			if (close(cgi->getParentWrite()) == -1)
+				throw Server::CloseFailure();
+		}
+		if (cgi->getChildRead() != -1) {
+			if (close(cgi->getChildRead()) == -1)
+				throw Server::CloseFailure();
+		}
+		if (cgi->getChildWrite() != -1) {
+			if (close(cgi->getChildWrite()) == -1)
+				throw Server::CloseFailure();
+		}
 		delete cgi;
 	}
 }

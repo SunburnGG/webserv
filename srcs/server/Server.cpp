@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 16:41:10 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/16 17:21:32 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -235,15 +235,18 @@ void	Server::checkCGITimeout() {
             kill(cgi->getPid(), SIGKILL);
             waitpid(cgi->getPid(), NULL, 0);
 
-            if (close(cgi->getParentWrite()) == -1)
-				throw CloseFailure();
-            if (close(cgi->getChildRead()) == -1)
-				throw CloseFailure();
-            delFdPoll(cgi->getParentWrite());
-            delFdPoll(cgi->getChildRead());
-
-            cgiPipes_.erase(cgi->getParentWrite());
-            cgiPipes_.erase(cgi->getChildRead());
+			if (cgi->getParentWrite() != -1) {
+				if (close(cgi->getParentWrite()) == -1)
+					throw CloseFailure();
+				delFdPoll(cgi->getParentWrite());
+				cgiPipes_.erase(cgi->getParentWrite());
+			}
+			if (cgi->getChildRead() != -1) {
+				if (close(cgi->getChildRead()) == -1)
+					throw CloseFailure();
+				delFdPoll(cgi->getChildRead());
+				cgiPipes_.erase(cgi->getChildRead());
+			}
 
             std::string version = client->getRequestParsed().getVersion();
 			ResolvedConfig config = findResolved(client);
@@ -309,6 +312,7 @@ void	Server::handleCGIWrite(Client *client, int fd) {
 			removeClient(client->getFd());
 			throw CloseFailure();
 		}
+		cgi->setParentWrite(-1);
 		client->setState(CGI_READING);
 		setEventPoll(cgi->getChildRead(), POLLIN);
 	}
@@ -335,7 +339,7 @@ void	Server::handleCGIRead(Client *client, int fd) {
 		}
 	}
 
-	int status = waitpid(cgi->getPid(), NULL, WNOHANG);
+	int status = waitpid(cgi->getPid(), NULL, 0);
 	if (status == -1) {
 		CGI::deleteCGI(client);
 		removeClient(client->getFd());
@@ -352,6 +356,7 @@ void	Server::handleCGIRead(Client *client, int fd) {
 		throw CloseFailure();
 	}
 
+	cgi->setChildRead(-1);
 	client->setState(WRITING);
 	setEventPoll(client->getFd(), POLLOUT);
 }
@@ -495,12 +500,12 @@ void	Server::run() {
 
 			// Fd where an event occured
 			int	listeningFd = pollFds_[i].fd;
-			
+			std::cout << "listen fd " << listeningFd << std::endl;
 			// Error / Client closes connection from server
 			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
 				if (clients_.count(listeningFd)) {
-					// if (clients_[listeningFd]->getCGI() != NULL)
-					// 	CGI::deleteCGI(clients_[listeningFd]);
+					if (clients_[listeningFd]->getCGI() != NULL)
+						CGI::deleteCGI(clients_[listeningFd]);
 					removeClient(listeningFd);
 				}
 				i--;
@@ -559,14 +564,33 @@ void Server::shutdown() {
 
         CGIdata *cgi = client->getCGI();
         if (cgi) {
-            if (close(cgi->getParentRead()) == -1)
-				throw CloseFailure();
-            if (close(cgi->getParentWrite()) == -1)
-				throw CloseFailure();
-            if (close(cgi->getChildRead()) == -1)
-				throw CloseFailure();
-            if (close(cgi->getChildWrite()) == -1)
-				throw CloseFailure();
+
+
+			if (cgi->getParentRead() != -1) {
+				if (close(cgi->getParentRead()) == -1)
+					throw CloseFailure();
+			}
+			if (cgi->getParentWrite() != -1) {
+				if (close(cgi->getParentWrite()) == -1)
+					throw CloseFailure();
+			}
+			if (cgi->getChildRead() != -1) {
+				if (close(cgi->getChildRead()) == -1)
+					throw CloseFailure();
+			}
+			if (cgi->getChildWrite() != -1) {
+				if (close(cgi->getChildWrite()) == -1)
+					throw CloseFailure();
+			}
+
+            // if (close(cgi->getParentRead()) == -1)
+			// 	throw CloseFailure();
+            // if (close(cgi->getParentWrite()) == -1)
+			// 	throw CloseFailure();
+            // if (close(cgi->getChildRead()) == -1)
+			// 	throw CloseFailure();
+            // if (close(cgi->getChildWrite()) == -1)
+			// 	throw CloseFailure();
 
             if (cgi->getPid() > 0) {
                 kill(cgi->getPid(), SIGKILL);
