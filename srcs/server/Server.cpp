@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 12:44:58 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 16:06:26 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,8 +60,11 @@ Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), s
 
 		// Bind socket to port
 		status = bind(socketFd, (struct sockaddr *)&socketData, sizeof(socketData));
-		if (status == -1)
+		if (status == -1) {
+			if (close(socketFd) == -1)
+				throw CloseFailure();
 			throw SocketBindFailure();
+		}
 		if (DEBUG)
 			std::cout << YELLOW << "Socket fd : " << socketFd << " is bound to port : " << port << RESET << std::endl;
 

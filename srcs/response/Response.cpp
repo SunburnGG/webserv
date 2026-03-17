@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/16 17:39:30 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 16:23:48 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,6 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		// Write in file the body
 		std::ofstream file(path.c_str());
 		if (!file.is_open()) {
-			std::cout << "wtf" << std::endl;
 			this->response_ = sendError(500, config, version);
 			return;
 		}
@@ -123,11 +122,26 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		std::string locationPath = request.getLocationPath();
 		std::string	resource = findResource(uri);
 		
-		if (config.root_.find(locationPath) == std::string::npos && locationPath != resource)
-			resourcePath = config.root_ + locationPath + findResource(uri);
-		else
-			resourcePath = config.root_ + findResource(uri);
+		// // Check index
+		// std::string				 customIndex;
+		// std::vector<std::string> index = config.index_files_;
+		// if (!index.empty() && locationPath == resource) {
+		// 	for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
+		// 		customIndex = config.root_ + "/" + *it;
+		// 		if (stat(customIndex.c_str(), &stats) != -1 && access(customIndex.c_str(), R_OK) != -1) {
+		// 			this->response_ = buildResponse(version, 200, getContentType(customIndex), readFile(customIndex));
+		// 			return ;	
+		// 		}
+		// 	}
+		// 	this->response_ = sendError(404, config, version);
+		// 	return ;
+		// }		
 
+		if (config.root_.find(locationPath) == std::string::npos && locationPath != resource)
+			resourcePath = config.root_ + locationPath + resource;
+		else
+			resourcePath = config.root_ + resource;
+		// std::cout << resourcePath << std::endl;
 		// Not Found
 		if (stat(resourcePath.c_str(), &stats) == -1) {
 			this->response_ = sendError(404, config, version);
@@ -260,7 +274,7 @@ void	Response::handleDefault(std::string &version, std::string &uri, ResolvedCon
 		for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
 			customIndex = root + "/" + *it;
 			if (stat(customIndex.c_str(), &stats) != -1 && access(customIndex.c_str(), R_OK) != -1) {
-				this->response_ = buildResponse(version, 200, "text/html", readFile(customIndex));
+				this->response_ = buildResponse(version, 200, getContentType(customIndex), readFile(customIndex));
 				return ;	
 			}
 		}

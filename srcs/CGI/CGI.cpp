@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 11:26:02 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 15:57:25 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,16 @@ bool	CGI::checkCGI(Client *client, ResolvedConfig &config) {
     std::string cgi      = request.getCGI();
     std::string path = config.CGI_[cgi].substr(1, config.CGI_[cgi].size() - 1);
 
+	// Check unknown method
+	if (!Response::unknownMethod(request.getMethod())) {
+		client->setResponse(sendError(403, config, version));
+		return (true);
+	}
+	// Check if method is allowed
+	if (!Response::allowedMethod(request.getMethod(), config.methods_)) {
+		client->setResponse(sendError(405, config, version));
+		return (true);
+	}
     // Check if body size it too big
     if (request.getMethod() == "POST" && config.max_size_body_ < request.getBody().size()) {
 		client->setResponse(sendError(413, config, version));
