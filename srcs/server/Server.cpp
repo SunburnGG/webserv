@@ -6,13 +6,13 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 12:25:47 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 12:44:58 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Server.hpp"
 
-Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), cgiPipes_() {
+Server::Server(ConfigParser const &config) : config_(config), portIsConfig_(), socketIsPort_(), pollFds_(), clients_(), cgiPipes_(), shutdown_(false) {
 	
 	std::cout << GREEN << "Webserv: Initialization..." << RESET << std::endl;
 	// Fills portIsConfig map
@@ -559,11 +559,15 @@ void Server::run() {
             i++;
         }
     }
+	shutdown();
 }
 
 void Server::shutdown() {
-    std::cout << std::endl;
 
+	if (shutdown_)
+		return ;
+
+	shutdown_ = true;
     for (std::map<int, Client*>::iterator it = clients_.begin(); it != clients_.end(); ++it) {
         Client *client = it->second;
         if (!client) 
@@ -605,6 +609,7 @@ void Server::shutdown() {
     cgiPipes_.clear();
     pollFds_.clear();
 
+	std::cout << std::endl;
     std::cout << RED << "Webserv: Shutting down" << RESET << std::endl;
 }
 

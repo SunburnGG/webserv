@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:00:27 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 12:05:37 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 12:42:38 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -186,6 +186,8 @@ class Server
 		std::vector<pollfd>							pollFds_;
 		std::map<int, Client *>						clients_;		// key=clientFd, value=client
 		std::map<int, Client *>						cgiPipes_;		// key=pipeFd, value=client
+		
+		bool										shutdown_;
 };		
 
 #endif
