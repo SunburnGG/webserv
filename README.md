@@ -55,12 +55,13 @@ The server is designed to be efficient by using poll() to manage multiple file d
 │   ├── request
 │   ├── response
 │   ├── server
-│   │   ├── Server.cpp
-│   │   └── Server.hpp
+│   └── webserv.hpp
+├── test_files
 └── www
     ├── cgi-bin
     ├── errors
-    └── index
+    ├── index
+    └── list
 
 
 ---
@@ -107,13 +108,13 @@ The server will start listening on the ports defined in the configuration file.
 Open a browser and navigate to:
 
 
-http://localhost:1234
+http://localhost:8080
 
 
 Or test using curl:
 
 bash
-curl http://localhost:1234
+curl http://localhost:8080
 
 
 ---
@@ -126,7 +127,7 @@ Example:
 
 server {
 
-	listen 1234;
+	listen 8080;
 	root ./www/index/;
 	error_page 404 ./www/errors/404_custom.html;
 
