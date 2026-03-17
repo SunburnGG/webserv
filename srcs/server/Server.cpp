@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 00:23:56 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 12:25:47 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -231,23 +231,8 @@ void	Server::checkCGITimeout() {
         if (!cgi)
             continue;
         if (now - cgi->getStartTime() > CGI_TIMEOUT) {
-
-            kill(cgi->getPid(), SIGKILL);
-            waitpid(cgi->getPid(), NULL, 0);
-
-			if (cgi->getParentWrite() != -1) {
-				if (close(cgi->getParentWrite()) == -1)
-					throw CloseFailure();
-				delFdPoll(cgi->getParentWrite());
-				cgiPipes_.erase(cgi->getParentWrite());
-			}
-			if (cgi->getChildRead() != -1) {
-				if (close(cgi->getChildRead()) == -1)
-					throw CloseFailure();
-				delFdPoll(cgi->getChildRead());
-				cgiPipes_.erase(cgi->getChildRead());
-			}
-
+			CGI::deleteCGI(client);
+		
             std::string version = client->getRequestParsed().getVersion();
 			ResolvedConfig config = findResolved(client);
             client->setResponse(sendError(504, config, version));
@@ -331,7 +316,6 @@ void Server::handleCGIRead(Client *client, int fd) {
     }
     else if (bytesRead == 0) {
         waitpid(cgi->getPid(), NULL, WNOHANG);
-
         std::string response = cgi->getResponse();
         std::string version  = request.getVersion();
         client->setResponse(CGI::buildCGIResponse(version, 200, response));
@@ -467,88 +451,114 @@ void Server::removeClient(int fd)  {
     }
 }
 
-void	Server::run() {
-	
+void Server::run() {
+
 	// Request loop
-	std::cout << GREEN << "Webserv: Ready" << RESET << std::endl;
-	while (g_running) {
+    std::cout << GREEN << "Webserv: Ready" << RESET << std::endl;
+    while (g_running) {
 
 		// Check for any timeouts
-		checkCGITimeout();
+        checkCGITimeout();
 
 		// Poll
-		int status = poll(pollFds_.data(), pollFds_.size(), -1); // -1 makes poll wait until there is an event in a fd
-		if (status == -1) {
-			if (!g_running)
-				shutdown();
-			else
-				throw PollFailure();
-		}
-		// Looking through every fds to see in which fd an event occured
-		for (size_t i = 0; i < pollFds_.size(); ++i) 
-		{
+        int status = poll(pollFds_.data(), pollFds_.size(), -1);
+        if (status == -1) {
+            if (!g_running)
+                shutdown();
+            else
+                throw PollFailure();
+        }
 
-			// Skip fds without event
-			if (!(pollFds_[i].revents))
-				continue;
+		// Looking through every fds to see in which fd an event occured
+        size_t i = 0;
+        while (i < pollFds_.size()) {
+
+            struct pollfd current = pollFds_[i];
+			// Skip fds without event 
+            if (!current.revents) {
+                i++;
+                continue;
+            }
 
 			// Fd where an event occured
-			int	listeningFd = pollFds_[i].fd;
-			// Error / Client closes connection from server
-			if (pollFds_[i].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-				if (clients_.count(listeningFd) && !cgiPipes_.count(listeningFd)) {
-					if (clients_[listeningFd]->getCGI() != NULL)
-						CGI::deleteCGI(clients_[listeningFd]);
-					removeClient(listeningFd);
-					i--;
-					continue;
-				}
-				if (!cgiPipes_.count(listeningFd)) {
-					i--;
-					continue;
-				}
-			}
-			
-			// listeningFd is a server socket
-			if (socketIsPort_.count(listeningFd)) {
+            int fd = current.fd;
+
+            // Error / Client closes connection from server
+            if (current.revents & (POLLHUP | POLLERR | POLLNVAL)) {
 				
+                if (clients_.count(fd) && !cgiPipes_.count(fd)) {
+                    if (clients_[fd]->getCGI())
+                        CGI::deleteCGI(clients_[fd]);
+                    removeClient(fd);
+                    continue ;
+                }
+
+                if (cgiPipes_.count(fd) && cgiPipes_[fd] == NULL) {
+                    delFdPoll(fd);
+                    cgiPipes_.erase(fd);
+                    continue ;
+                }
+                i++;
+                continue ;
+            }
+            // Fd is a server socket
+            if (socketIsPort_.count(fd)) {
+
 				// Accept client connection, leading to creating a socket for client
-				int	clientFd = acceptClient(listeningFd);
+                int clientFd = acceptClient(fd);
 
 				// Add client socket fd to poll
-				addFdPoll(clientFd);
+                addFdPoll(clientFd);
 
 				// Create a Client object to get track of its request and our response
-				clients_[clientFd] = new Client(clientFd, socketIsPort_[listeningFd]);
-			}
-			// listeningFd is a pipe fd
-			if (cgiPipes_.count(listeningFd)) {
-				Client		*client = cgiPipes_[listeningFd];
-				if (!client) {
-					delFdPoll(listeningFd);
-					cgiPipes_.erase(listeningFd);
-					continue ;
-				}
-				ClientState clientState = client->getState();
-				if ((pollFds_[i].revents & POLLOUT) && (clientState == CGI_WRITING))
-					handleCGIWrite(client, listeningFd);
-				if ((pollFds_[i].revents & (POLLIN | POLLHUP)) && (clientState == CGI_READING))
-					handleCGIRead(client, listeningFd);
-				continue ;
-			}
-			// listeningFd is a client socket
-			if (clients_.count(listeningFd)) {
-				Client		*client = clients_[listeningFd];
-				if (!client)
-					continue ;
-				ClientState	clientState = client->getState();
-				if ((pollFds_[i].revents & POLLIN) && (clientState == READING))
-					handleRequest(client, pollFds_[i]);
-				if ((pollFds_[i].revents & POLLOUT) && (clientState == WRITING))
-					handleResponse(client);
-			}
-		}
-	}
+                clients_[clientFd] = new Client(clientFd, socketIsPort_[fd]);
+
+                i++;
+                continue;
+            }
+            // Fd is a pipe
+            if (cgiPipes_.count(fd)) {
+
+                Client *client = cgiPipes_[fd];
+                if (!client) {
+                    delFdPoll(fd);
+                    cgiPipes_.erase(fd);
+                    continue;
+                }
+
+                ClientState state = client->getState();
+                if ((current.revents & POLLOUT) && state == CGI_WRITING)
+                    handleCGIWrite(client, fd);
+
+                else if ((current.revents & (POLLIN | POLLHUP)) && state == CGI_READING)
+                    handleCGIRead(client, fd);
+
+				if (!client->getResponse().empty())
+                	i++;
+                continue;
+            }
+            // Fd is a client
+            if (clients_.count(fd)) {
+
+                Client *client = clients_[fd];
+                if (!client) {
+                    i++;
+                    continue;
+                }
+
+                ClientState state = client->getState();
+                if ((current.revents & POLLIN) && state == READING)
+                    handleRequest(client, pollFds_[i]);
+
+                else if ((current.revents & POLLOUT) && state == WRITING)
+                    handleResponse(client);
+
+                i++;
+                continue;
+            }
+            i++;
+        }
+    }
 }
 
 void Server::shutdown() {

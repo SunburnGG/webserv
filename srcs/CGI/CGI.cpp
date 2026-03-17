@@ -6,7 +6,7 @@
 /*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/25 14:03:50 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 00:23:11 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/17 11:26:02 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -268,6 +268,9 @@ void	CGI::deleteCGI(Client *client) {
 		if (cgi->getChildWrite() != -1) {
 			if (close(cgi->getChildWrite()) == -1)
 				throw Server::CloseFailure();
+		}
+		if (cgi->getPid() > 0) {
+			kill (cgi->getPid(), SIGKILL);
 		}
 		delete cgi;
 		client->setCGI(NULL);
