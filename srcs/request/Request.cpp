@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Request.cpp                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/11 13:21:11 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/18 17:18:47 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,18 +96,22 @@ std::map<std::string, std::string> const &Request::getHeader(void) const{
 
 void	Request::display() {
 
-	std::cout << "Method : " << this->method_ << std::endl;
-	std::cout << "FullUri : " << this->fullUri_ << std::endl;
-	std::cout << "Uri : " << this->uri_ << std::endl;
-	std::cout << "Query : " << this->query_ << std::endl;
-	std::cout << "Version : " << this->version_ << std::endl;
-	std::cout << "Header : ";
+	std::cout << "-------------------------------------------------------------------------" << std::endl;
+    std::cout << "Request:" << std::endl;
+	std::cout << "   Method : " << this->method_ << std::endl;
+	std::cout << "   FullUri : " << this->fullUri_ << std::endl;
+	std::cout << "   Uri : " << this->uri_ << std::endl;
+	std::cout << "   Query : " << this->query_ << std::endl;
+	std::cout << "   Version : " << this->version_ << std::endl;
+	std::cout << "   Header : ";
 	for (std::map<std::string, std::string>::iterator it = this->header_.begin(); it != this->header_.end(); ++it) {
 		std::cout << it->first << ": " << it->second << std::endl;
 	}
-	std::cout << "Body : " << this->body_ << std::endl;
-	std::cout << "CGI : " << this->cgi_ << std::endl;
-	std::cout << "LocationPath : " << this->location_path_ << std::endl;
+	std::cout << "   Body : " << this->body_ << std::endl;
+	std::cout << "   CGI : " << this->cgi_ << std::endl;
+	std::cout << "   LocationPath : " << this->location_path_ << std::endl;
+	std::cout << "End request" << std::endl;
+	std::cout << "------------------------------------------------------------------" << std::endl;
 }
 
 std::string	Request::findMethod(std::string const &request) {

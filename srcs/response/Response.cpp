@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Response.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 16:23:48 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/18 17:52:50 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,10 @@ Response::Response(Request &request, ResolvedConfig &config) {
 	
 	struct stat stats;
 	std::string	version = request.getVersion();
-	
+
+	if (DEBUG)
+		request.display();
+		
 	// Unknown Method
 	if (unknownMethod(request.getMethod())) {
 		this->response_ = sendError(403, config, version);

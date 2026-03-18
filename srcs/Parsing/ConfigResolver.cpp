@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/10 16:18:04 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/18 17:16:49 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,7 +104,8 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
 
 void ConfigResolver::print(ResolvedConfig const &config)
 {
-    std::cout << "Config:" << std::endl;
+    std::cout << "-------------------------------------------------------------------------" << std::endl;
+    std::cout << "ResolvedConfig:" << std::endl;
 
     std::cout << "  path: " << config.path_ << std::endl;
     std::cout << "  root: " << config.root_ << std::endl;
@@ -139,4 +140,7 @@ void ConfigResolver::print(ResolvedConfig const &config)
     {
         std::cout << "    " << it->first << " -> " << it->second << std::endl;
     }
+    std::cout << "End ResolvedConfig" << std::endl;
+        std::cout << "-------------------------------------------------------------------------" << std::endl;
+    std::cout << std::endl;
 }

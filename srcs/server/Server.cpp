@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/17 16:06:26 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/18 13:09:39 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -421,6 +421,8 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 	if (isRequestComplete(request)) {
 		parseRequest(client);
 		ResolvedConfig resolvedConfig = findResolved(client);
+		if (DEBUG)
+			ConfigResolver::print(resolvedConfig);
 		if (isCGI(client, resolvedConfig)) {
 			std::cout << GREEN << "Webserv: Handling CGI" << RESET << std::endl;
 			handleCGI(client, resolvedConfig);
