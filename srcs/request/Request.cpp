@@ -6,7 +6,7 @@
 /*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/16 14:26:09 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/18 17:18:47 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/19 16:32:22 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -97,7 +97,7 @@ std::map<std::string, std::string> const &Request::getHeader(void) const{
 void	Request::display() {
 
 	std::cout << "-------------------------------------------------------------------------" << std::endl;
-    std::cout << "Request:" << std::endl;
+    std::cout << "Request class instance:" << std::endl;
 	std::cout << "   Method : " << this->method_ << std::endl;
 	std::cout << "   FullUri : " << this->fullUri_ << std::endl;
 	std::cout << "   Uri : " << this->uri_ << std::endl;
