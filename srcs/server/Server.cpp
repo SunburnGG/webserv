@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 15:36:29 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/18 13:09:39 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/20 16:28:41 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -321,7 +321,12 @@ void Server::handleCGIRead(Client *client, int fd) {
         waitpid(cgi->getPid(), NULL, WNOHANG);
         std::string response = cgi->getResponse();
         std::string version  = request.getVersion();
-        client->setResponse(CGI::buildCGIResponse(version, 200, response));
+		if (request.getMethod() == "POST")
+        	client->setResponse(CGI::buildCGIResponse(version, 201, response));
+		else if (request.getMethod() == "DELETE")
+	        client->setResponse(CGI::buildCGIResponse(version, 204, response));
+		else
+       		client->setResponse(CGI::buildCGIResponse(version, 200, response));
 		cgi->clearResponse();
 
         delFdPoll(fd);
@@ -335,7 +340,7 @@ void Server::handleCGIRead(Client *client, int fd) {
         client->setState(WRITING);
         setEventPoll(client->getFd(), POLLOUT);
     }
-    else {
+    else if (bytesRead == -1) {
         CGI::deleteCGI(client);
         removeClient(client->getFd());
         throw ReadFailure();
@@ -398,7 +403,7 @@ void	Server::handleRequest(Client *client, pollfd &pollFd) {
 		std::cout << CYAN << "Read " << bytes_read << " bytes from client fd : " << clientFd << RESET << std::endl; 
 
 	// Clean if error or skip if chunked
-	if (bytes_read < 0) {
+	if (bytes_read == -1) {
 		if (DEBUG)
 			std::cout << CYAN << "Client fd : " << clientFd << " closed connection" << RESET << std::endl;
 		removeClient(clientFd);

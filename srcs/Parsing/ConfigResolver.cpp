@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigResolver.cpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:10:24 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/18 17:16:49 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/20 16:10:20 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,7 @@ ResolvedConfig ConfigResolver::resolve(const ServerConfig &server, const Locatio
     result.ports_ = server.getPorts();
     result.error_page_ = server.getErrorPage();
     
-	if (result.methods_.empty())
+	if (result.path_.empty())
 	{
 		result.methods_.push_back("GET");
 		result.methods_.push_back("POST");

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigResolver.hpp                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 12:06:12 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/18 17:27:59 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/20 16:35:59 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 
 # define MAX_SIZE_BODY 100000
 
-# define DEBUG 1
+# define DEBUG 0
 
 struct ResolvedConfig
 {

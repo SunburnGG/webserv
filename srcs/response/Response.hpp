@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Response.hpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 21:18:24 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/18 17:24:32 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/20 12:36:21 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,15 @@
 # include <sys/stat.h>
 # include <dirent.h>
 # include <fstream>
+
+# define RESET   "\033[0m"
+# define RED     "\033[0;31m"
+# define GREEN   "\033[1;32m"
+# define LGREEN	 "\033[0;32m"
+# define YELLOW  "\033[0;33m"
+# define BLUE    "\033[0;34m"
+# define CYAN    "\033[0;36m"
+# define MAGENTA "\033[0;35m"
 
 class Request;
 

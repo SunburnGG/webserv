@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ConfigParser.cpp                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/17 13:22:47 by mlaurent          #+#    #+#             */
-/*   Updated: 2026/03/12 12:32:43 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/20 14:20:21 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -174,6 +174,8 @@ void    ConfigParser::parse_location_directive(LocationConfig &location)
     }
     else if (directive == "allow_methods")
     {
+		// if (GetCurrentToken() == ";")
+		// 	throw std::runtime_error("Missing methods in allow_methods directive");
         while (GetCurrentToken() != ";")
         {
             if (GetCurrentToken() == "}")

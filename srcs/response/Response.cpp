@@ -3,17 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   Response.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
+/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/18 17:52:50 by mlaurent         ###   ########.fr       */
+/*   Updated: 2026/03/20 16:42:27 by dkittaya         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "Response.hpp"
 
 Response::Response(Request &request, ResolvedConfig &config) {
-	
+
 	struct stat stats;
 	std::string	version = request.getVersion();
 
@@ -48,7 +48,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 
 	// Redirection
 	if (config.redirect_enabled_) {
-		this->response_ = buildResponse(version, 301, config.redirect_path_);
+		this->response_ = buildResponse(version, config.redirect_code_, config.redirect_path_);
 		return ;
 	}
 
@@ -72,14 +72,21 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		std::string realPath	= path.substr(0, pos);
 
 		struct stat st;
-		// Create directory is doesnt exist
+		int status = 200;
+		std::string html = "<h1>OK<h1/>";
+		// Create directory if doesnt exist
 		if (stat(realPath.c_str(), &st) == -1) {
 			if (mkdir(realPath.c_str(), 0755) != 0) {
 				this->response_ = sendError(500, config, version);
 				return;
 			}
+			status = 201;
+			html = "<h1>Created<h1/>";
 		}
-
+		
+		if (stat(path.c_str(), &st) == -1)
+			status = 201;
+	
 		// Write in file the body
 		std::ofstream file(path.c_str());
 		if (!file.is_open()) {
@@ -89,7 +96,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		file << request.getBody();
 		file.close();
 
-		this->response_ = buildResponse(version, 201, "text/plain", "Created");
+		this->response_ = buildResponse(version, status, "text/html", html);
 		return;	
 	}
 
@@ -126,25 +133,36 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		std::string	resource = findResource(uri);
 		
 		// // Check index
-		// std::string				 customIndex;
-		// std::vector<std::string> index = config.index_files_;
-		// if (!index.empty() && locationPath == resource) {
-		// 	for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
-		// 		customIndex = config.root_ + "/" + *it;
-		// 		if (stat(customIndex.c_str(), &stats) != -1 && access(customIndex.c_str(), R_OK) != -1) {
-		// 			this->response_ = buildResponse(version, 200, getContentType(customIndex), readFile(customIndex));
-		// 			return ;	
-		// 		}
-		// 	}
-		// 	this->response_ = sendError(404, config, version);
-		// 	return ;
-		// }		
+		std::string				 customIndex;
+		std::vector<std::string> index = config.index_files_;
+		if (!index.empty() && resource.empty()) {
+			for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
+				customIndex = config.root_ + "/" + *it;
+				bool indexExist = false;
+				bool indexAccess = false;
+				if (stat(customIndex.c_str(), &stats) == -1) {
+					this->response_ = sendError(404, config, version);
+					continue ;
+				}
+				indexExist = true;
+				if (access(customIndex.c_str(), R_OK) == -1) {
+					this->response_ = sendError(403, config, version);
+					continue ;
+				}
+				indexAccess = true;
+				if (indexExist && indexAccess) {
+					this->response_ = buildResponse(version, 200, getContentType(customIndex), readFile(customIndex));
+					return ;
+				}
+			}
+			return ;
+		}
 
-		if (config.root_.find(locationPath) == std::string::npos && locationPath != resource)
+		if (config.root_.find(locationPath) == std::string::npos && stat((config.root_ + locationPath + resource).c_str(), &stats) != -1) {
 			resourcePath = config.root_ + locationPath + resource;
+		}
 		else
 			resourcePath = config.root_ + resource;
-		// std::cout << resourcePath << std::endl;
 		// Not Found
 		if (stat(resourcePath.c_str(), &stats) == -1) {
 			this->response_ = sendError(404, config, version);
@@ -222,6 +240,8 @@ std::string	Response::getStatusMsg(int &statusCode) {
 			return ("No Content");
 		case 301:
 			return ("Moved Permanently");
+		case 302:
+			return ("Found");
 		case 413:
 			return ("Content Too Large");
 		case 403:
@@ -275,13 +295,27 @@ void	Response::handleDefault(std::string &version, std::string &uri, ResolvedCon
 	std::string	customIndex;
 	if (!index.empty()) {
 		for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
-			customIndex = root + "/" + *it;
-			if (stat(customIndex.c_str(), &stats) != -1 && access(customIndex.c_str(), R_OK) != -1) {
+			customIndex = config.root_ + "/" + *it;
+			bool indexExist = false;
+			bool indexAccess = false;
+			if (stat(customIndex.c_str(), &stats) == -1) {
+				this->response_ = sendError(404, config, version);
+				continue ;
+			}
+			indexExist = true;
+			if (access(customIndex.c_str(), R_OK) == -1) {
+				this->response_ = sendError(403, config, version);
+				continue ;
+			}
+			indexAccess = true;
+			if (indexExist && indexAccess) {
 				this->response_ = buildResponse(version, 200, getContentType(customIndex), readFile(customIndex));
-				return ;	
+				return ;
 			}
 		}
+		return ;
 	}
+
 	// Directories
 	if (config.path_.empty()) {
 		uri = "." + uri;
