@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Response.cpp                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: dkittaya <dkittaya@student.42.fr>          +#+  +:+       +#+        */
+/*   By: mlaurent <mlaurent@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/02/24 22:07:52 by dkittaya          #+#    #+#             */
-/*   Updated: 2026/03/20 16:42:27 by dkittaya         ###   ########.fr       */
+/*   Updated: 2026/03/25 12:59:26 by mlaurent         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,7 +135,7 @@ Response::Response(Request &request, ResolvedConfig &config) {
 		// // Check index
 		std::string				 customIndex;
 		std::vector<std::string> index = config.index_files_;
-		if (!index.empty() && resource.empty()) {
+		if (!index.empty() && resource == config.path_) {
 			for (std::vector<std::string>::iterator it = index.begin(); it != index.end(); ++it) {
 				customIndex = config.root_ + "/" + *it;
 				bool indexExist = false;
@@ -214,6 +214,8 @@ std::string	Response::getContentType(std::string path) {
 		return ("text/css");
 	if (path.find(".png") != std::string::npos)
 		return ("image/png");
+	if (path.find(".gif") != std::string::npos)
+		return ("image/gif");
 	return ("text/html");
 }
 
