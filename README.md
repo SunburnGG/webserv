@@ -42,7 +42,7 @@ The server is designed to be efficient by using poll() to manage multiple file d
 
 # Project Structure
 
-
+```
 ├── config
 ├── Makefile
 ├── README.md
@@ -62,7 +62,7 @@ The server is designed to be efficient by using poll() to manage multiple file d
     ├── errors
     ├── index
     └── list
-
+```
 
 ---
 
